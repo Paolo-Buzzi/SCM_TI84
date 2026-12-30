@@ -15,11 +15,13 @@ Dazu gibt es in `aufgaben/` 47 Rechenaufgaben mit Lösungen und einer Formeltabe
 3. **Python starten:** Taste `prgm`, Python App, `SCM` auswählen und ausführen.
    **TI-Basic starten:** Taste `prgm`, TI-Basic, `SCM`.
 
+Beide Versionen laufen ohne Jailbreak (arTIfiCE). Wer RAM löscht, verliert nicht archivierte Programme: danach neu übertragen.
+
 ## Rechnungen
 
 | Menü | Inhalt |
 |---|---|
-| Beschaffung | Optimale Bestellmenge (EOQ, mit Reichweite und Kosten), Kraljic, ABC-Analyse |
+| Beschaffung | Optimale Bestellmenge (EOQ, mit Reichweite und Kosten), Kraljic, ABC-Analyse, operative Beschaffungskosten |
 | Prognose | Mittelwert (einfach und gleitend), exponentielle Glättung, Prognosefehler |
 | Produktion | Nettobedarf, OEE, Durchlaufzeit, gebundenes Kapital, Wartezeit, Gozintograph |
 | Absatz | CSAT, CES, NPS |
@@ -28,9 +30,10 @@ Dazu gibt es in `aufgaben/` 47 Rechenaufgaben mit Lösungen und einer Formeltabe
 
 ## Eingabe
 
+- Die Fragen kommen in der gleichen Reihenfolge und mit den gleichen Begriffen wie in den Übungsaufgaben.
+- Fehlt eine Zeile in der Aufgabe (zum Beispiel bei TCO): in Python nur `enter` drücken, in TI-Basic `0` eingeben.
 - Prozentwerte als Zahl eingeben: 11 % ist `11`. Ausnahme: OEE-Faktoren als `0.76`.
 - In Python sind Rechnungen als Eingabe möglich, zum Beispiel `20+30+5`.
-- Fragt das Programm nach etwas Optionalem, steht «0=nein» dabei.
 
 ## Stand
 

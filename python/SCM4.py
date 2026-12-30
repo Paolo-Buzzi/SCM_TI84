@@ -2,25 +2,26 @@
 from SCM0 import q,p,qi
 def csa():
   n=qi("Anzahl Antworten")
-  m=q("Maximaler Score")
+  m=q("Skala 1 bis (leer=10)",10)
   s=0
   for i in range(n):
     s+=q("Score "+str(i+1))
   p("CSAT %",100*s/(n*m))
 
 def ces():
-  s=t=0
-  for i in range(qi("Hoechster Score")):
+  s=0
+  t=0
+  for i in range(qi("Skala 1 bis (leer=3)",3)):
     x=q("Anzahl Score "+str(i+1))
     s+=(i+1)*x
     t+=x
-  p("CES",s/t,4)
+  p("CES",s/t)
 
 def nps():
-  a=q("Anzahl 9-10")
-  b=q("Anzahl 7-8")
-  c=q("Anzahl 0-6")
-  p("NPS %",100*(a-c)/(a+b+c))
+  a=q("Anzahl Score 10, 9")
+  b=q("Anzahl Score 8, 7")
+  c=q("Anzahl Score 6-0")
+  p("NPS",100*(a-c)/(a+b+c))
 
 N=("CSAT",
 "CES",

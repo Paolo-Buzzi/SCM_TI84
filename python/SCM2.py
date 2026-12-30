@@ -1,23 +1,28 @@
 # SCM Prognose
 from SCM0 import q,p,qi
 def mit():
-  print("Nur die Werte, die zaehlen")
-  n=qi("Anzahl Werte")
+  print("Nur Werte, die zaehlen")
+  n=qi("Anzahl Perioden")
   s=0
   for i in range(n):
     s+=q("Wert "+str(i+1))
-  p("Prognose",s/n,4)
+  p("Prognose",s/n)
 
 def exp():
   a=q("Alpha")
-  print("Prognose 1 unbekannt?")
-  print("Dann Ist 1 eingeben")
-  f=q("Prognose 1")
-  for i in range(qi("Anzahl Ist-Werte")):
+  f=q("Prognose 1 (0=Ist 1)",0)
+  n=qi("Anzahl Ist-Werte")
+  s=0
+  for i in range(n):
     y=q("Ist "+str(i+1))
-    p("Fehler %",100*(y-f)/y)
+    s+=y
+    if i==0:
+      if f==0:
+        f=y
+      p("Prognose 1",f)
     f=a*y+(1-a)*f
-    p("Prognose "+str(i+2),f,4)
+    p("Prognose "+str(i+2),f)
+  p("Einfacher Mittelwert",s/n)
 
 def feh():
   y=q("Ist")

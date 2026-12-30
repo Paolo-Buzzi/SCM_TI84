@@ -1,12 +1,13 @@
 # SCM Kennzahlen
-from SCM0 import q,p
+from SCM0 import q,p,bes
 def roi():
-  u=q("Umsatz")
-  g=u*q("Umsatzrendite %")/100
+  m=q("Umsatzrendite %")
+  c=q("Senkung Bestaende %",0)
   b=q("Bestaende")
-  v=b+q("Sonst. Umlaufverm.")
+  v=b+q("Sonst. Umlaufvermoegen")
   v+=q("Anlagevermoegen")
-  c=q("Senkung Best. % (0=nein)")
+  u=q("Umsatz")
+  g=u*m/100
   p("Gewinn",g)
   p("Kapitalumschlag",u/v,3)
   x=100*g/v
@@ -14,49 +15,53 @@ def roi():
   if c:
     y=100*g/(v-b*c/100)
     p("ROI neu %",y,3)
-    p("Differenz PP",y-x,3)
-
-def bes(r):
-  p("Angebot 1",r[0])
-  p("Angebot 2",r[1])
-  p("Besser",min(r))
+    p("Verbesserung PP",y-x)
 
 def tco():
-  print("Summen gehen: 20+30+5")
-  j=q("Jahre")
+  j=q("Einsatzdauer Jahre")
+  print("Zeile fehlt: leer = 0")
   r=[]
-  for i in "12":
-    print("Angebot",i)
-    e=q("Einmalig")+j*q("Jaehrlich")
-    r.append(e-q("Erloese"))
-  bes(r)
+  for a in "AB":
+    print("Angebot",a)
+    e=q("Anschaffung",0)
+    k=q("Betrieb",0)
+    k+=q("Energie/Treibstoffe",0)
+    k+=q("Wartung",0)
+    k+=q("Ausfaelle",0)
+    k+=q("Weitere (jaehrlich)",0)
+    e+=q("Diverse (einmalig)",0)
+    e+=q("Entsorgungskosten",0)
+    e-=q("Entsorgungserloese",0)
+    r.append(e+j*k)
+  bes(("Angebot A","Angebot B"),r)
+  p("in Mio",min(r)/1000000)
 
 def tlc():
   r=[]
-  for i in "12":
-    print("Angebot",i)
-    c=q("Preis")
+  for a in ("China","USA"):
+    print("ex",a)
+    c=q("Rechnungspreis")
     g=q("Gewicht kg")
-    z=c+g*q("Fracht/kg")
-    z+=g*q("Zoll/kg")
-    v=q("Verzollung")
-    z*=1+q("Steuer %")/100
+    z=c+g*q("Luftfracht CHF/kg")
+    z+=g*q("Zoll CHF/kg")
+    v=q("Einfuhrverzollung")
+    z=z*(1+q("Einfuhrsteuer %")/100)
     z+=v+q("Zustellung")
     r.append(z+c*q("Schaeden %")/100)
-  bes(r)
+  bes(("ex China","ex USA"),r)
 
 def wc():
   a=q("Kasse")
   a+=q("Forderungen")
   a+=q("Bestaende")
   b=q("Verbindlichkeiten")
-  b+=q("Kurzfr. Kredite")
+  b+=q("Kredite")
   p("Working Capital %",100*a/b)
 
 def c2c():
-  a=q("DOH Lager")
-  a+=q("DSO Debitoren")
-  p("Cash-to-Cash",a-q("DPO Kreditoren"))
+  a=q("DOH")
+  a+=q("DSO")
+  p("Cash-to-Cash",a-q("DPO"))
 
 N=("ROI",
 "TCO",

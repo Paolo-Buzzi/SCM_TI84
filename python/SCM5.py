@@ -1,43 +1,45 @@
 # SCM Vorteile+CO2
 from SCM0 import q,p,qi
 def sco():
-  s=q("Menge 1")*q("Stueckkosten 1")
-  s+=q("Menge 2")*q("Stueckkosten 2")
-  p("Getrennt",s)
-  p("Vorteil %",100*(s-q("Gemeinsam total"))/s)
+  s=q("Produktion 1")*q("Stueckkosten 1")
+  s+=q("Produktion 2")*q("Stueckkosten 2")
+  g=q("Gesamtkosten 1+2")
+  p("Kosten getrennt",s)
+  p("Verbundvorteil %",100*(s-g)/s)
 
 def sca():
   r=[]
-  for a in "AB":
-    m=q("Menge "+a)
+  for a in "12":
+    m=q("Produktion "+a)
     f=q("Fixkosten "+a)
-    r.append(f/m+q("Variabel/Stk "+a))
-  p("Stueckkosten A",r[0],4)
-  p("Stueckkosten B",r[1],4)
-  p("Vorteil %",100*(r[0]-r[1])/r[0])
+    r.append(f/m+q("Var. Stueckkosten "+a))
+  p("Stueckkosten 1",r[0],4)
+  p("Stueckkosten 2",r[1],4)
+  p("Skalenvorteil %",100*(r[0]-r[1])/r[0])
 
 def den():
-  print("Stopps = Zustellungen")
-  print("+ Abholungen")
   u=q("Umsatz je Stopp")
-  l=u*q("Stopps Land")
-  l-=q("Fahrzeugkosten Land")
-  s=u*q("Stopps Stadt")
-  s-=q("Fahrzeugkosten Stadt")
-  p("Profit Land",l)
-  p("Profit Stadt",s)
-  p("Vorteil Stadt",s-l)
+  r=[]
+  for a in ("Land","Stadt"):
+    print(a)
+    s=q("Zustellungen")
+    s+=q("Abholungen")
+    r.append(u*s-q("Fahrzeugkosten"))
+  p("Profit Land",r[0])
+  p("Profit Stadt",r[1])
+  p("Dichtevorteil",r[1]-r[0])
 
 def co2():
-  s=0
-  for i in range(qi("Anzahl Elemente")):
-    m=q("Menge "+str(i+1))
+  s=q("Material Menge")*q("Material CO2e")
+  s+=q("Energie Menge")*q("Energie CO2e")
+  for i in range(qi("Weitere Elemente",0)):
+    m=q("Menge")
     s+=m*q("CO2e je Einheit")
-  p("kg CO2e",s,4)
+  p("kg CO2e",s)
 
 def rei():
-  r=q("TTR Vorgaenger")
-  p("REI",1 if q("TTS Element")<r else 0)
+  r=q("TTR Element 1")
+  p("REI",1 if q("TTS Element 2")<r else 0)
 
 N=("Scope",
 "Scale",
