@@ -63,8 +63,6 @@ Solange SCMPRO läuft, schaltet der Rechner nicht von selbst aus. Nach Gebrauch 
 
 Das Programm überschreibt die Listen L1 bis L5 und die Strings Str0 bis Str6.
 
-## Installieren
-
 ## Python und TI-Basic
 
 ### Installieren
