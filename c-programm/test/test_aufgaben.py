@@ -8,7 +8,7 @@ A = [  # Aufgabe, Tasten, erwartete Werte
  (3, "62" + F("5 25000 50000 5000 3000 10000 6000 3000 2000 400 200 _ _ _ _ 3000 2000"), {"Angebot A": "120'000", "Angebot B": "108'000", "Besser": "Angebot B"}),
  (4, "11" + F("18000 400 3600 10 750"), {"Höhere Fracht": "seltener", "Opt. Menge": "200", "Heute optimal": "Nein", "Liefer./Jahr": "90", "Ø Best. heute": "375", "Ø Best. optimal": "100"}),
  (5, "22" + F("0.5 _ 280 320 310 330"), {"O1.1": "280", "O2.1": "280", "O3.1": "300", "O4.1": "305", "O5.1": "317.5", "Mittelwert Ist": "310"}),
- (6, "12" + F("80 165 220 70 200 360 100 5 150 170 900 100"), {"Grösster Einfluss": "a", "Kleinstes Risiko": "b", "O3.2": "10"}),
+ (6, "12" + F("80 165 220 70 200 360 100 5 150 170 900 100"), {"Grösster Einfluss": "a", "Kleinstes Risiko": "b", "O3.2": "0.1", "Sicherheit c": "0.9"}),
  (7, "61" + F("6.5 640000 155000 17000 295000 12.6"), {"Steigt um Pkt.": "0.3888", "ROI %": "8.908", "ROI neu %": "9.297"}),
  (8, "34" + F("35000 2500 3"), {"Kapital": "5'048'077", "Stück in Arbeit": "2'019.23"}),
  (9, "14" + F("5 1 1 12 5 3 4 6"), {"Operativ": "24"}),
@@ -50,6 +50,8 @@ A = [  # Aufgabe, Tasten, erwartete Werte
  (45, "54" + F("9 9 2.9 9.4"), {"Total kg CO2e": "108.26"}),
  (46, "54" + F("3.4 4.5 6.8 3.2"), {"Total kg CO2e": "37.06"}),
  (47, "55" + F("7 9"), {"REI": "0", "Element": "nicht kritisch"}),
+ # Moodle-Frage Kraljic (Wahr/Falsch): Risiko c 0.12, Sicherheit d 0.54, Wirkung a 0.01, Wirkung b 0.07
+ ("Kraljic Moodle", "12" + F("150 161 101 103 67 253 95 8 48 245 867 122 87 279 204 175"), {"O1.1": "0.0078", "O2.1": "0.0663", "O3.2": "0.1234", "Sicherheit d": "0.5383", "Grösster Einfluss": "c"}),
  # Sonderfaelle
  ("Grosse Zahl", "34" + F("123456789 98765 52"), {"Kapital": "12'193'209'765'585"}),
  ("Working Capital ohne Schulden", "64" + F("100 20"), {"Working Cap. %": "–", "Kurzfr. Verb.": "–"}),

@@ -241,13 +241,19 @@ static void kra(void) {
   X("S=0");
   ROWS {
     O[ro][0] = X("M=!1-!0;Q=!2+!3;G=M*Q;S=S+G;G");
-    O[ro][1] = X("100*!3/Q");
-    S("~ × ~ = ~", "M,Q,G");
+    O[ro][1] = X("!3/Q");
     best(&hi, 0, false); best(&lo, 1, true); best(&ri, 1, false);
   }
-  for (uint8_t r = 0; r < cr; r++) { V('G') = O[r][0]; O[r][0] = X("100*G/S"); }
+  ROWS {
+    char f[] = "a: ~ × ~ = ~ / ~% / ~% / ~%";     /* Wirkung, Risiko, Sicherheit */
+    f[0] = (char)('a' + ro);
+    V('G') = O[ro][0];
+    O[ro][0] = X("G/S");
+    S(f, "!1-!0,!2+!3,G,100*G/S,100*!3/(!2+!3),100*!2/(!2+!3)");
+  }
   RT("Grösster Einfluss", buch(hi)); RT("Kleinstes Risiko", buch(lo));
-  R("Summe:S@S"); RT("Grösstes Risiko", buch(ri));
+  RT("Grösstes Risiko", buch(ri));
+  R("Summe:S@S;Sicherheit a:&02/(&02+&03);Sicherheit b:&12/(&12+&13);Sicherheit c:&22/(&22+&23);Sicherheit d:&32/(&32+&33)");
 }
 static void abc(void) {
   int top = -1;
@@ -484,8 +490,8 @@ static void c2c(void) {
 static const Calc beschaffung[] = {
   {"Optimale Bestellmenge", "EOQ, Bestellungen, Bestand, Kosten", L("Jahresbedarf", "Fracht-/Bestellkosten", "Einkaufspreis je Stück", "Lagerkosten %", "Aktuelle Menge (opt.)", "Mindestbestand (opt.)"), 6, 0, 0, 0, 0, 0, 5,
    "√(2 × Jahresbedarf × Bestellkosten / (Preis × Lagersatz))\nHöhere Frachtkosten: weniger häufig bestellen.", eoq},
-  {"Kraljic", "Finanzeinfluss, Versorgungsrisiko", 0, 0, L("Einkauf", "Verkauf", "VRL", "n. VRL", "Einfl.%", "Risiko%"), 4, 2, L("a", "b", "c", "d", "e", "f", "g", "h"), 8, 2,
-   "Einfluss = (Verkaufspreis − Einkaufspreis) × (VRL + nicht-VRL), Anteil an der Summe\nRisiko = nicht-VRL / (VRL + nicht-VRL)", kra},
+  {"Kraljic", "Finanzeinfluss, Versorgungsrisiko", 0, 0, L("Einkauf", "Verkauf", "VRL", "n. VRL", "Wirk.", "Risiko"), 4, 2, L("a", "b", "c", "d", "e", "f", "g", "h"), 8, 4,
+   "Wirkung = (Verkauf − Einkauf) × (VRL + nicht-VRL), Anteil an der Summe. Risiko = nicht-VRL / alle Lieferungen. Sicherheit = 1 − Risiko\nUnten: Marge × Menge / Wirkung / Risiko / Sicherheit", kra},
   {"ABC-Analyse", "Wertanteil und Klasse je Artikel", 0, 0, L("Lief.menge", "Stückpreis", "Wert", "Anteil %", "Klasse"), 2, 3, 0, 12, 2,
    "Anteil = Menge × Preis / Summe aller\nKlassen nach kumuliertem Wert: A bis 80 %, B bis 95 %, C Rest", abc},
   {"Operative Kosten", "Beschaffungskosten aufteilen", 0, 0, L("Aufwand in TCHF"), 1, 0, L("Bedarfsspezifikation", "Lieferantenauswahl", "Vertragsabschluss", "Bestellauslösung (op.)", "Bestellüberwachung (op.)", "Abwicklung (op.)", "Lief.-Evaluation (op.)", "Aus- und Weiterbildung"), 8, 2,
