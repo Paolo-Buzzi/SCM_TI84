@@ -1,10 +1,11 @@
 # SCM-Rechner für den TI-84 Plus CE-T Python Edition
 
-Rechenprogramm für das FHNW-Modul Supply Chain Management. Es fragt die Werte ab und gibt das Ergebnis aus. Es gibt drei Versionen:
+Rechenprogramm für das FHNW-Modul Supply Chain Management. Es fragt die Werte ab und gibt das Ergebnis aus. Es gibt vier Versionen:
 
 - `c-programm/`: **SCMPRO (empfohlen)**, eine Datei (`SCMPRO.8xp`), grafisch, mit Sofort-Resultat und Lösungsweg. Braucht den Jailbreak arTIfiCE.
 - `python/`: Python-Version, 8 Dateien, läuft ohne Jailbreak
-- `ti-basic/`: TI-Basic-Version, eine Datei (`SCM.8xp`), dazu der Quelltext zum Lesen oder Abtippen (`SCM.txt`)
+- `ti-basic/SCMAPP.8xp`: TI-Basic mit Eingabemasken, läuft ohne Jailbreak
+- `ti-basic/`: einfache TI-Basic-Version, eine Datei (`SCM.8xp`), dazu der Quelltext zum Lesen oder Abtippen (`SCM.txt`)
 
 Dazu gibt es in `aufgaben/` 47 Rechenaufgaben mit Lösungen und einer Formeltabelle mit der Menüwahl: [online lesen](aufgaben/SCM_Rechenaufgaben.md) oder als [Word-Datei](aufgaben/SCM_Rechenaufgaben.docx).
 
@@ -16,7 +17,14 @@ Dazu gibt es in `aufgaben/` 47 Rechenaufgaben mit Lösungen und einer Formeltabe
 
 1. [`SCMPRO.8xp`](c-programm/SCMPRO.8xp) mit TI Connect CE auf den Rechner ziehen. Sonst braucht es nichts, auch keine Zusatzbibliotheken.
 2. Jailbreak wie gewohnt starten (bei der Cabri-Version: `apps`, Cabri Jr., arTIfiCE öffnen) und dort `SCMPRO` wählen. Je nach arTIfiCE-Version geht es danach auch direkt über `prgm`.
-3. Meldet der Rechner zu wenig Speicher: grosse Programme unter `2nd` `mem` archivieren.
+
+**Wenn es nicht startet**
+
+| Meldung | Lösung |
+|---|---|
+| ERROR: INVALID | Der Jailbreak ist nicht aktiv. Zuerst arTIfiCE starten, dann SCMPRO. |
+| ERROR: MEMORY | Es braucht rund 65 KB freies RAM (`2nd` `mem`, 2). SCMPRO muss dort einen Stern haben, also archiviert sein. Andere grosse Programme ebenfalls mit `enter` archivieren. |
+| arTIfiCE selbst startet nicht | Bis OS 5.8.4 braucht es [arTIfiCE](https://yvantt.github.io/arTIfiCE/) v2.1, für 5.8.5 v3. |
 
 **Bedienen**
 
@@ -35,11 +43,27 @@ Das Resultat erscheint unten, sobald genug Felder ausgefüllt sind. Leere Felder
 
 Solange SCMPRO läuft, schaltet der Rechner nicht von selbst aus. Nach Gebrauch mit `graph` beenden.
 
-**Geprüft:** alle 47 Aufgaben mit echten Tastenfolgen gegen die Lösungen, dazu jeder Bildschirm auf einem simulierten eZ80-Prozessor. Noch nicht geprüft ist der Start auf einem echten Rechner.
+**Geprüft:** alle 47 Aufgaben mit echten Tastenfolgen gegen die Lösungen, dazu die Bildschirme mit dem fertigen Rechnercode auf einem simulierten eZ80-Prozessor. Noch nicht geprüft ist der Start auf einem echten Rechner.
 
 **Prüfungsmodus:** Im Prüfungsmodus (Press-to-Test) oder nach einem Reset sind Jailbreak und SCMPRO nicht verfügbar.
 
 **Selbst bauen:** [CE C Toolchain](https://github.com/CE-Programming/toolchain) installieren, dann `make` in `c-programm/`. Tests: `python3 test/test_aufgaben.py`. Schrift: Inter (SIL Open Font License, siehe `c-programm/SCHRIFT-LIZENZ.txt`).
+
+## App-Version mit Eingabemasken
+
+`ti-basic/SCMAPP.8xp` zeigt pro Rechnung eine Maske mit allen Feldern, bedient wie eine App. Auf den Rechner ziehen, dann `prgm`, TI-Basic, `SCMAPP`. Braucht OS 5.2 oder neuer, keinen Jailbreak.
+
+| Taste | Wirkung |
+|---|---|
+| Pfeil hoch / runter | Feld wechseln |
+| `enter` | Wert übernehmen und weiter, im letzten Feld lösen |
+| `graph` | LOESEN, im Ergebnis ZURUECK zu den Eingaben |
+| `window` | LEER: alle Felder auf 0 |
+| `y=` | MENU |
+
+Das Programm überschreibt die Listen L1 bis L5 und die Strings Str0 bis Str6.
+
+## Installieren
 
 ## Python und TI-Basic
 

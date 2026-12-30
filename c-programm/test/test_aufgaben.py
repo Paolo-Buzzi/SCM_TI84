@@ -52,6 +52,7 @@ A = [  # Aufgabe, Tasten, erwartete Werte
  (47, "55" + F("7 9"), {"REI": "0", "Element": "nicht kritisch"}),
  # Sonderfaelle
  ("Grosse Zahl", "34" + F("123456789 52 98765"), {"Kapital": "12'193'209'765'585"}),
+ ("Working Capital ohne Schulden", "64" + F("100 20"), {"Working Cap. %": "–", "Kurzfr. Verb.": "–"}),
  ("leer", "33", {"Durchlaufzeit": "–"}),
  ("Durch 0", "33" + F("5 0"), {"Durchlaufzeit": "–"}),
  ("Rückwärts", "33" + F("_ 8 5"), {"Bestand": "40"}),
@@ -62,7 +63,7 @@ A = [  # Aufgabe, Tasten, erwartete Werte
  ("Leeren", "31" + "205E" + "WW", {"Nettobedarf": "–"}),
  ("Leeren abgebrochen", "31" + "205E" + "WDW", {"Nettobedarf": "205"}),
  ("Merken", "31" + "205EY2YY31", {"Nettobedarf": "205"}),
- ("Zyklus", "36" + F("1 2 1 _ _ _ _ 1 1 1"), {"Bedarf": "Zyklus: «in» prüfen"}),
+ ("Zyklus", "36" + F("1 2 1 _ _ _ _ 1 1 1"), {"Bedarf": "Zyklus, bitte Teile prüfen"}),
  ("Falscher Knoten", "36" + F("1 99 1"), {}),
 ]
 if __name__ == "__main__":

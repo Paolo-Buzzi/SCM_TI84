@@ -9,12 +9,22 @@ D = sys.argv[1] if len(sys.argv) > 1 else "/usr/share/fonts/opentype/inter/"
 out = ['/* erzeugt von tools/font.py aus der Schrift Inter (SIL Open Font License 1.1) */', '#include "ui.h"',
        "const uint16_t extra_cp[] = {%s};" % ",".join(str(ord(c)) for c in extra), "const uint8_t extra_n = %d;" % len(extra)]
 S = 4
+def used(*pat):                                  # nur Zeichen, die in dieser Schrift vorkommen
+    import re
+    t = "".join("".join(re.findall(p, src)) for p in pat)
+    return set(t)
+name = r'\{"([^"]*)", "[^"]*", '
+main = open(here + "/../src/main.c", encoding="utf-8").read()
+L = used(name, r'F_L[^;\n]*"([^"]*)"') | set("0123456789")
+M = used(name, r'F_M[^;\n]*"([^"]*)"', r'"([^":;]*)"(?= :|\)|;)') | set("0123456789.'-–zugrossNr ")
+sub = [None, M, L]
 specs = [("Inter-Medium.otf", 11.5, 14, 11), ("Inter-Bold.otf", 12, 15, 12), ("Inter-Bold.otf", 15, 18, 14)]
 for n, (fn, size, h, base) in enumerate(specs):
     f = ImageFont.truetype(D + fn, size)
     W, O, B = [], [], []
     for c in chars:
         w = max(2, round(f.getlength(c)))
+        if sub[n] is not None and c not in sub[n]: W.append(w); O.append(0); continue
         im = Image.new("L", (w, h), 0)
         ImageDraw.Draw(im).text((0, base), c, font=f, fill=255, anchor="ls")
         px = im.load()
@@ -30,4 +40,5 @@ for n, (fn, size, h, base) in enumerate(specs):
         out.append("static const %s f%d%s[] = {%s};" % (t, n, nm, ",".join(map(str, a))))
 out.append("const Font fonts[3] = {%s};" % ",".join("{%d,f%dw,f%do,f%dd}" % (s[2], i, i, i) for i, s in enumerate(specs)))
 open(here + "/../src/font.c", "w", encoding="utf-8").write("\n".join(out) + "\n")
+print('M:', ''.join(sorted(M)), '\nL:', ''.join(sorted(L)))
 print(len(chars), "Zeichen, extra:", "".join(extra))

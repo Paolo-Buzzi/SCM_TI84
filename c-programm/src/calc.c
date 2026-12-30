@@ -1,11 +1,8 @@
 /* Zahlen, Ausdruecke und alle Rechnungen */
 #include "calc.h"
-#include <math.h>
-#include <stdarg.h>
 #include <string.h>
 #ifdef HOST
 typedef uint32_t uint24_t;
-#define sqrtl sqrt
 #endif
 
 num P[10], T[MAXR][MAXC], O[MAXR][4];
@@ -28,30 +25,59 @@ void fmt(num x, char *b) {
   uint24_t p = d == 0 ? 1 : d == 2 ? 100 : d == 3 ? 1000 : 10000;
   if (x < 1e9) x *= 1 + (num)1e-13;             /* 0.285 soll wie von Hand aufgerundet werden */
   x = x * p + (num)0.5;
-  bool big = x >= 4e9;
-  uint64_t n = big ? (uint64_t)x : (uint32_t)x;
-  uint64_t ip = big ? n / p : (uint32_t)n / p;
-  uint24_t fp = (uint24_t)((uint32_t)n - (uint32_t)ip * p);
+  /* in zwei 32-Bit-Haelften zerlegen, 64-Bit-Division waere gross und langsam */
+  uint32_t hi = (uint32_t)(x / 1000000000), lo = (uint32_t)(x - (num)hi * 1000000000);
+  bool n = hi || lo;
   char t[32];
-  uint8_t i = 0, dig = 0;
-  while (d && fp % 10 == 0) { fp /= 10; d--; }
-  if (d) { while (d--) { t[i++] = (char)('0' + fp % 10); fp /= 10; } t[i++] = '.'; }
+  uint8_t i = 0, k = 0, dig = 0;
+  bool seen = false;
   do {
-    if (dig && dig % 3 == 0) t[i++] = '\'';
-    if (big) { t[i++] = (char)('0' + (uint8_t)(ip % 10)); ip /= 10; big = ip >> 32 != 0; }
-    else { uint32_t s = (uint32_t)ip; t[i++] = (char)('0' + (uint8_t)(s % 10)); ip = s / 10; }
-    dig++;
-  } while (ip);
+    char c = (char)('0' + (uint8_t)(lo % 10));
+    lo /= 10;
+    if (++k == 9) { lo = hi; hi = 0; }
+    if (k <= d) {                               /* Nachkommastellen ohne Nullen am Ende */
+      if (c != '0' || seen) { t[i++] = c; seen = true; }
+      if (k == d && seen) t[i++] = '.';
+    } else {
+      if (dig && dig % 3 == 0) t[i++] = '\'';
+      t[i++] = c; dig++;
+    }
+  } while (lo || hi || k <= d);
   if (neg && n) *b++ = '-';
   while (i) *b++ = t[--i];
   *b = 0;
 }
 
-/* Ausdruck auswerten: + - * / ^ ( ) */
+/* Wurzel nach Heron, kleiner als die Fassung aus der C-Bibliothek */
+static num root(num a) {
+  if (!(a > 0) || !ok(a)) return a == 0 ? 0 : NONE;
+  num x = a > 1 ? a : 1, y;
+  while ((y = (x + a / x) / 2) < x) x = y;
+  return x;
+}
+
+/* Ausdruck auswerten: + - * / ^ ( )
+   Die Rechnungen selbst sind aus Platzgruenden auch solche Texte. Darin gilt zusaetzlich:
+   a..j  Einzelfeld 1 bis 10        A..Z  Zwischenwert, X=... weist zu, ; trennt
+   !k    Spalte k der Zeile ro      &rk   Tabelle Zeile r, Spalte k
+   ?x    leer = 0                   $x    Wurzel        %x  76 und 0.76 = 76 %
+   x@y   x nur, wenn y > 0, sonst leer */
 static const char *q;
 static uint8_t depth;
+static num v_[26];
+static uint8_t ro;
+#define V(c) v_[(c) - 'A']
+static num pct(num x) { return x > 1 ? x / 100 : x; }
 static num sum(void);
 static num atom(void) {
+  char c = *q;
+  if (c >= 'a' && c <= 'j') { q++; return P[c - 'a']; }
+  if (c >= 'A' && c <= 'Z') { q++; return V(c); }
+  if (c == '!') { q += 2; return T[ro][q[-1] - '0']; }
+  if (c == '&') { q += 3; return T[q[-2] - '0'][q[-1] - '0']; }
+  if (c == '?') { q++; return z(atom()); }
+  if (c == '$') { q++; return root(atom()); }
+  if (c == '%') { q++; return pct(atom()); }
   if (*q == '(') {
     if (++depth > 10) return NONE;
     q++;
@@ -83,7 +109,7 @@ static num factor(void) {
     num e = factor();
     long n = ok(e) && e > -100 && e < 100 ? (long)e : 0;
     if ((num)n == e) { num r = 1; for (long i = n < 0 ? -n : n; i; i--) r *= v; v = n < 0 ? 1 / r : r; }
-    else v = e == (num)0.5 ? sqrtl(v) : NONE;   /* ausser ^0.5 nur ganze Hochzahlen */
+    else v = e == (num)0.5 ? root(v) : NONE;   /* ausser ^0.5 nur ganze Hochzahlen */
   }
   return v;
 }
@@ -100,6 +126,7 @@ static num sum(void) {
   for (;;) {
     if (*q == '+') { q++; v += prod(); }
     else if (*q == '-') { q++; v -= prod(); }
+    else if (*q == '@') { q++; return sum() > 0 ? v : NONE; }
     else return v;
   }
 }
@@ -109,8 +136,31 @@ num eval(const char *s) {
   return *q ? NONE : v;
 }
 
-static void R(const char *l, num v) { res[nres].label = l; res[nres].txt = NULL; res[nres++].v = v; }
-static void RT(const char *l, const char *t) { res[nres].label = l; res[nres].v = 0; res[nres++].txt = t; }
+static num X(const char *s) {
+  num r;
+  q = s; depth = 0;
+  for (;; q++) {
+    char c = *q;
+    if (c >= 'A' && c <= 'Z' && q[1] == '=') { q += 2; r = sum(); V(c) = r; }
+    else r = sum();
+    if (*q != ';') return r;
+  }
+}
+/* Resultate: "Text:Ausdruck;Text:Ausdruck" */
+static void R(const char *s) {
+  for (;; s++) {
+    Res *e = &res[nres++];
+    char *l = e->label;
+    while (*s != ':') *l++ = *s++;
+    *l = 0;
+    q = s + 1; depth = 0;
+    e->txt = NULL;
+    e->v = sum();
+    s = q;
+    if (*s != ';') return;
+  }
+}
+static void RT(const char *l, const char *t) { Res *e = &res[nres++]; strcpy(e->label, l); e->v = 0; e->txt = t; }
 static const char *nr(int i) {                 /* Zeilennummer als Text */
   static char b[4][8]; static uint8_t k;
   k = (k + 1) & 3;
@@ -120,27 +170,35 @@ static const char *nr(int i) {                 /* Zeilennummer als Text */
   b[k][p++] = (char)('0' + (i + 1) % 10); b[k][p] = 0;
   return i < 0 ? "–" : b[k];
 }
-/* Rechenweg: jedes ~ wird durch die naechste Zahl ersetzt; nur wenn alle Zahlen da sind */
-static void S(const char *f, int n, ...) {
-  va_list a;
+/* Rechenweg: jedes ~ wird durch den naechsten Ausdruck ersetzt; nur wenn alle Zahlen da sind */
+static void S(const char *f, const char *x) {
   if (!want_steps || nsteps >= 8) return;
   char *o = steps[nsteps], *end = o + 64;
-  va_start(a, n);
+  q = x; depth = 0;
   for (; *f && o < end; f++) {
     if (*f == '~') {
-      num v = va_arg(a, num);
-      if (!ok(v)) { va_end(a); return; }
+      num v = sum();
+      if (*q == ',') q++;
+      if (!ok(v)) return;
       fmt(v, o);
       o += strlen(o);
     } else *o++ = *f;
   }
   *o = 0;
-  va_end(a);
   nsteps++;
 }
 static uint8_t cr, cc;                          /* Tabellengroesse der aktuellen Rechnung */
 static bool used(uint8_t r) { for (uint8_t c = 0; c < cc; c++) if (T[r][c] == T[r][c]) return true; return false; }
-static num pct(num x) { return x > 1 ? x / 100 : x; }   /* 76 und 0.76 gelten beide als 76 % */
+/* naechste benutzte Zeile: setzt ro und N = Zeilennummer */
+static bool next(int8_t *r) {
+  while (++*r < cr) if (used((uint8_t)*r)) { ro = (uint8_t)*r; V('N') = ro + 1; return true; }
+  return false;
+}
+#define ROWS for (int8_t r_ = -1; next(&r_);)
+static void best(int *i, uint8_t k, bool low) {
+  num a = O[ro][k];
+  if (ok(a) && (*i < 0 || (low ? a < O[*i][k] : a > O[*i][k]))) *i = ro;
+}
 
 void run(const Calc *c) {
   nres = nsteps = 0;
@@ -153,289 +211,256 @@ void run(const Calc *c) {
 
 /* ---------- 1 Beschaffung ---------- */
 static void eoq(void) {
-  num b = P[0], k = P[1], l = P[2] * P[3] / 100, y = P[4], m = z(P[5]);
-  num x = sqrtl(2 * b * k / l), kx = b * k / x + (x / 2 + m) * l, ky = b * k / y + (y / 2 + m) * l;
-  R("Bestellmenge", x); R("Ø Bestand", x / 2 + m);
-  R("Best./Jahr", b / x); R("Best./Monat", b / x / 12);
-  R("Kosten/Jahr", kx); R("Reichw. Monate", (x / 2 + m) / b * 12);
-  R("Ø Best. heute", y / 2 + m); R("Kosten heute", ky);
-  R("Ersparnis/J.", ky - kx);
-  num d = x - y;
+  num d = X("L=c*d/100;M=?f;X=$(2*a*b/L);K=a*b/X+(X/2+M)*L;Y=a*b/e+(e/2+M)*L;X-e");
+  R("Bestellmenge:X;Ø Bestand:X/2+M;Best./Jahr:a/X;Best./Monat:a/X/12;Kosten/Jahr:K;Reichw. Monate:(X/2+M)/a*12;"
+    "Ø Best. heute:e/2+M;Kosten heute:Y;Ersparnis/J.:Y-K");
   RT("Neu", !ok(d) ? "–" : d < -(num)0.5 ? "öfter bestellen" : d > (num)0.5 ? "seltener best." : "ist optimal");
-  S("Lagerkosten je Stück = ~ × ~% = ~", 3, P[2], P[3], l);
-  S("√(2 × ~ × ~ / ~) = ~", 4, b, k, l, x);
-  S("Bestellungen/Jahr = ~ / ~ = ~", 3, b, x, b / x);
-  S("Ø Bestand = ~ / 2 + ~ = ~", 3, x, m, x / 2 + m);
+  S("Lagerkosten je Stück = ~ × ~% = ~", "c,d,L");
+  S("√(2 × ~ × ~ / ~) = ~", "a,b,L,X");
+  S("Bestellungen/Jahr = ~ / ~ = ~", "a,X,a/X");
+  S("Ø Bestand = ~ / 2 + ~ = ~", "X,M,X/2+M");
 }
 static void kra(void) {
-  num s = 0;
   int hi = -1, lo = -1, ri = -1;
-  for (uint8_t r = 0; r < cr; r++) if (used(r)) {
-    O[r][0] = (T[r][1] - T[r][0]) * (T[r][2] + T[r][3]);
-    O[r][1] = 100 * T[r][3] / (T[r][2] + T[r][3]);
-    s += O[r][0];
-    S("Nr. ~: ~ × ~ = ~", 4, (num)(r + 1), T[r][1] - T[r][0], T[r][2] + T[r][3], O[r][0]);
-    if (ok(O[r][0]) && (hi < 0 || O[r][0] > O[hi][0])) hi = r;
-    if (ok(O[r][1]) && (lo < 0 || O[r][1] < O[lo][1])) lo = r;
-    if (ok(O[r][1]) && (ri < 0 || O[r][1] > O[ri][1])) ri = r;
+  X("S=0");
+  ROWS {
+    O[ro][0] = X("M=!1-!0;Q=!2+!3;G=M*Q;S=S+G;G");
+    O[ro][1] = X("100*!3/Q");
+    S("Nr. ~: ~ × ~ = ~", "N,M,Q,G");
+    best(&hi, 0, false); best(&lo, 1, true); best(&ri, 1, false);
   }
-  for (uint8_t r = 0; r < cr; r++) O[r][0] = 100 * O[r][0] / s;
+  for (uint8_t r = 0; r < cr; r++) { V('G') = O[r][0]; O[r][0] = X("100*G/S"); }
   RT("Grösste Wirkung", nr(hi)); RT("Kleinstes Risiko", nr(lo));
-  R("Summe Wirkung", s > 0 ? s : NONE); RT("Grösstes Risiko", nr(ri));
+  R("Summe Wirkung:S@S"); RT("Grösstes Risiko", nr(ri));
 }
 static void abc(void) {
-  num s = 0, cum = 0;
   int top = -1;
   bool done[MAXR] = {false};
-  for (uint8_t r = 0; r < cr; r++) if (used(r)) { O[r][0] = T[r][0] * T[r][1]; s += O[r][0]; }
-  if (ok(s) && s > 0) for (;;) {
+  X("S=0;C=0;A=0/0");
+  ROWS O[ro][0] = X("G=!0*!1;S=S+G;G");
+  if (X("S@S") > 0) for (;;) {
     int b = -1;
-    for (uint8_t r = 0; r < cr; r++) if (!done[r] && ok(O[r][0]) && (b < 0 || O[r][0] > O[b][0])) b = r;
+    ROWS if (!done[ro]) best(&b, 0, false);
     if (b < 0) break;
     done[b] = true;
-    if (top < 0) top = b;
-    O[b][2] = cum < (num)79.9999 ? 0 : cum < (num)94.9999 ? 1 : 2;
-    O[b][1] = 100 * O[b][0] / s;
-    cum += O[b][1];
-    S("Nr. ~: ~ / ~ = ~%", 4, (num)(b + 1), O[b][0], s, O[b][1]);
+    V('G') = O[b][0]; V('N') = b + 1;
+    O[b][2] = X("C") < (num)79.9999 ? 0 : X("C") < (num)94.9999 ? 1 : 2;
+    O[b][1] = X("H=100*G/S;C=C+H;H");
+    if (top < 0) { top = b; X("A=H"); }
+    S("Nr. ~: ~ / ~ = ~%", "N,G,S,H");
   }
-  R("Summe", s > 0 ? s : NONE);
-  RT("Grösster Hebel", nr(top));
-  R("Anteil %", top < 0 ? NONE : O[top][1]);
+  R("Summe:S@S"); RT("Grösster Hebel", nr(top)); R("Anteil %:A");
 }
 static void ope(void) {
-  num o = 0, t = 0;
-  for (uint8_t r = 0; r < cr; r++) { t += z(T[r][0]); if (r >= 3 && r <= 6) o += z(T[r][0]); }
-  R("Operativ", t > 0 ? o : NONE); R("Übrige", t > 0 ? t - o : NONE); R("Total", t > 0 ? t : NONE);
-  S("~ + ~ + ~ + ~ = ~", 5, z(T[3][0]), z(T[4][0]), z(T[5][0]), z(T[6][0]), o);
+  X("O=?&30+?&40+?&50+?&60;U=?&00+?&10+?&20+?&70;T=O+U");
+  R("Operativ:O@T;Übrige:U@T;Total:T@T");
+  S("~ + ~ + ~ + ~ = ~", "?&30,?&40,?&50,?&60,O");
 }
 /* ---------- 2 Prognose ---------- */
 static void mit(void) {
   uint8_t n = 0, k = 0;
-  num s = 0, all = 0;
-  for (uint8_t r = 0; r < cr; r++) if (used(r)) n++;
-  num w = ok(P[0]) && P[0] >= 1 && P[0] < n ? (num)(uint8_t)P[0] : n;
-  for (uint8_t r = 0; r < cr; r++) if (used(r)) { all += T[r][0]; if (k++ >= n - (uint8_t)w) s += T[r][0]; }
-  R("Prognose", n ? s / w : NONE); R("Summe", n ? s : NONE);
-  R("Anzahl", n ? w : NONE); R("Ø aller Werte", n ? all / n : NONE);
-  if (n) S("~ / ~ = ~", 3, s, w, s / w);
+  X("S=0;A=0");
+  ROWS n++;
+  uint8_t w = ok(P[0]) && P[0] >= 1 && P[0] < n ? (uint8_t)P[0] : n;
+  ROWS { X("A=A+!0"); if (k++ >= n - w) X("S=S+!0"); }
+  V('W') = w; V('N') = n;
+  R("Prognose:S/W;Summe:S@N;Anzahl:W@N;Ø aller Werte:A/N");
+  S("~ / ~ = ~", "S,W,S/W");
 }
 static void gla(void) {
-  num a = P[0], f = P[1] != P[1] ? T[0][0] : P[1], s = 0, e = 0;
-  uint8_t n = 0;
-  while (n < cr && used(n)) {
-    num y = T[n][0], g = a * y + (1 - a) * f;
-    O[n][0] = f; O[n][1] = 100 * (y - f) / y;
-    e += O[n][1] < 0 ? -O[n][1] : O[n][1];
-    s += y;
-    S("P~ = ~ × ~ + ~ × ~ = ~", 6, (num)(n + 2), a, y, 1 - a, f, g);
-    f = g;
-    n++;
+  X("S=0;E=0;N=0");
+  V('F') = P[1] != P[1] ? T[0][0] : P[1];
+  for (ro = 0; ro < cr && used(ro); ro++) {
+    O[ro][0] = V('F');
+    O[ro][1] = X("H=100*(!0-F)/!0;H");
+    if (X("H") < 0) X("H=-H");
+    X("E=E+H;S=S+!0;N=N+1;G=a*!0+(1-a)*F");
+    S("P~ = ~ × ~ + ~ × ~ = ~", "N+1,a,!0,1-a,F,G");
+    X("F=G");
   }
-  if (n && n < cr) O[n][0] = f;
-  R("Nächste Prognose", n ? f : NONE); R("für Periode", n ? n + 1 : NONE);
-  R("Mittelwert Ist", n ? s / n : NONE); R("Ø |Fehler| %", n ? e / n : NONE);
+  if (ro && ro < cr) O[ro][0] = V('F');
+  R("Nächste Prognose:F@N;für Periode:N+1@N;Mittelwert Ist:S/N;Ø |Fehler| %:E/N");
 }
 static void feh(void) {
-  num a = 0, p = 0, b = 0;
-  uint8_t n = 0;
-  for (uint8_t r = 0; r < cr; r++) if (used(r)) {
-    num d = T[r][0] - T[r][1], e = 100 * d / T[r][0];
-    O[r][0] = d; O[r][1] = e;
-    S("(~ − ~) / ~ = ~%", 4, T[r][0], T[r][1], T[r][0], e);
-    a += d < 0 ? -d : d; p += e < 0 ? -e : e; b += d; n++;
+  X("A=0;B=0;E=0;C=0");
+  ROWS {
+    O[ro][0] = X("D=!0-!1;D");
+    O[ro][1] = X("H=100*D/!0;H");
+    S("(~ − ~) / ~ = ~%", "!0,!1,!0,H");
+    X("B=B+D;C=C+1");
+    if (X("D") < 0) X("D=-D");
+    if (X("H") < 0) X("H=-H");
+    X("A=A+D;E=E+H");
   }
-  R("Ø |Fehler| %", n ? p / n : NONE); R("Ø |Fehler|", n ? a / n : NONE); R("Summe Fehler", n ? b : NONE);
+  R("Ø |Fehler| %:E/C;Ø |Fehler|:A/C;Summe Fehler:B@C");
 }
 static void rei_w(void) {
-  num m = P[0] / 2 + z(P[1]), t = m / P[2];
-  R("Ø Bestand", m); R("Monate", t * 12); R("Wochen", t * 52); R("Tage (360)", t * 360);
-  S("(~ / 2 + ~) / ~ × 12 = ~", 4, P[0], z(P[1]), P[2], t * 12);
+  X("M=a/2+?b;T=M/c");
+  R("Ø Bestand:M;Monate:T*12;Wochen:T*52;Tage (360):T*360");
+  S("(~ / 2 + ~) / ~ × 12 = ~", "a,?b,c,T*12");
 }
 /* ---------- 3 Produktion ---------- */
 static void net(void) {
-  num b = P[0] + z(P[1]) + z(P[2]), n = b - z(P[3]) - z(P[4]);
-  R("Nettobedarf", n);
-  S("~ + ~ + ~ − ~ − ~ = ~", 6, P[0], z(P[1]), z(P[2]), z(P[3]), z(P[4]), n);
+  X("N=a+?b+?c-?d-?e");
+  R("Nettobedarf:N");
+  S("~ + ~ + ~ − ~ − ~ = ~", "a,?b,?c,?d,?e,N");
 }
 static void oee(void) {
-  num a = 1, b = 1, v[3], w[3];
   bool any = false;
-  for (uint8_t r = 0; r < 3; r++) {
-    v[r] = pct(T[r][0]);
-    if (T[r][1] == T[r][1]) { w[r] = pct(T[r][1]); any = true; } else w[r] = v[r];
-    a *= v[r]; b *= w[r];
-  }
-  R("OEE heute", a); R("in %", 100 * a);
-  R("OEE neu", any ? b : NONE); R("in %", any ? 100 * b : NONE);
-  R("Differenz", any ? b - a : NONE);
-  S("~ × ~ × ~ = ~", 4, v[0], v[1], v[2], a);
-  if (any) S("Neu: ~ × ~ × ~ = ~", 4, w[0], w[1], w[2], b);
+  for (uint8_t r = 0; r < 3; r++) { if (T[r][1] == T[r][1]) any = true; else T[r][1] = T[r][0]; }
+  X("A=%&00*%&10*%&20;B=%&01*%&11*%&21");
+  if (!any) X("B=0/0");
+  R("OEE heute:A;in %:100*A;OEE neu:B;in %:100*B;Differenz:B-A");
+  S("~ × ~ × ~ = ~", "%&00,%&10,%&20,A");
+  S("Neu: ~ × ~ × ~ = ~", "%&01,%&11,%&21,B");
 }
 static void dlz(void) {
-  num b = P[0], l = P[1], t = P[2];
-  R("Durchlaufzeit", t != t ? b / l : t); R("Bestand", b != b ? l * t : b); R("Leistung", l != l ? b / t : l);
-  if (t != t) S("~ / ~ = ~", 3, b, l, b / l);
-  else if (b != b) S("~ × ~ = ~", 3, l, t, l * t);
-  else if (l != l) S("~ / ~ = ~", 3, b, t, b / t);
+  X("B=a;L=b;T=c");
+  if (P[2] != P[2]) { X("T=a/b"); S("~ / ~ = ~", "a,b,T"); }
+  else if (P[0] != P[0]) { X("B=b*c"); S("~ × ~ = ~", "b,c,B"); }
+  else if (P[1] != P[1]) { X("L=a/c"); S("~ / ~ = ~", "a,c,L"); }
+  R("Durchlaufzeit:T;Bestand:B;Leistung:L");
 }
 static void kap(void) {
-  num w = P[3] != P[3] ? 52 : P[3], s = P[0] / w * P[1], k = s * P[2];
-  R("Kapital", k); R("in Mio.", k / 1000000); R("Stück in Arbeit", s);
-  S("~ / ~ × ~ = ~ Stück", 4, P[0], w, P[1], s);
-  S("~ × ~ = ~", 3, s, P[2], k);
+  if (P[3] != P[3]) P[3] = 52;
+  X("S=a/d*b;K=S*c");
+  R("Kapital:K;in Mio.:K/1000000;Stück in Arbeit:S");
+  S("~ / ~ × ~ = ~ Stück", "a,d,b,S");
+  S("~ × ~ = ~", "S,c,K");
 }
 static void war(void) {
-  num l = P[3], m = l + P[2], t = m + P[1], e = t + P[0];
-  R("Make-to-Stock", l); R("Assemble-to-O.", m); R("Make-to-Order", t); R("Engineer-to-O.", e);
-  S("ATO = ~ + ~ = ~", 3, l, P[2], m);
-  S("MTO = ~ + ~ = ~", 3, m, P[1], t);
-  S("ETO = ~ + ~ = ~", 3, t, P[0], e);
+  X("M=d+c;T=M+b;E=T+a");
+  R("Make-to-Stock:d;Assemble-to-O.:M;Make-to-Order:T;Engineer-to-O.:E");
+  S("ATO = ~ + ~ = ~", "d,c,M");
+  S("MTO = ~ + ~ = ~", "M,b,T");
+  S("ETO = ~ + ~ = ~", "T,a,E");
 }
+static bool leaf(uint8_t c) { return T[ro][c] != T[ro][c] && T[ro][c + 1] != T[ro][c + 1]; }
 static void goz(void) {
   num tot[MAXR], nx[MAXR];
-  bool chg = true;
+  bool chg = true, some = false;
   for (uint8_t r = 0; r < cr; r++) tot[r] = z(T[r][0]);
   for (uint8_t it = 0; it <= cr && chg; it++) {
     chg = false;
-    for (uint8_t r = 0; r < cr; r++) {
-      nx[r] = z(T[r][0]);
-      for (uint8_t c = 1; c < 7; c += 2) if (T[r][c] == T[r][c] || T[r][c + 1] == T[r][c + 1]) {
-        num k = T[r][c];
-        nx[r] += ok(k) && k >= 1 && k <= cr ? T[r][c + 1] * tot[(uint8_t)k - 1] : NONE;
+    for (ro = 0; ro < cr; ro++) {
+      nx[ro] = z(T[ro][0]);
+      for (uint8_t c = 1; c < 7; c += 2) if (!leaf(c)) {
+        num k = T[ro][c];
+        nx[ro] += ok(k) && k >= 1 && k <= cr ? T[ro][c + 1] * tot[(uint8_t)k - 1] : NONE;
       }
     }
     for (uint8_t r = 0; r < cr; r++) { if (ok(nx[r]) ? nx[r] != tot[r] : ok(tot[r])) chg = true; tot[r] = nx[r]; }
   }
-  num s = 0;
-  for (uint8_t r = 0; r < cr; r++) if (used(r)) {
-    O[r][0] = chg ? NONE : tot[r];
-    if (ok(O[r][0])) s += O[r][0];
-    if (T[r][1] == T[r][1] && ok(O[r][0])) {
-      num a[3] = {0, 0, 0};
-      for (uint8_t j = 0; j < 3; j++) if (T[r][1 + 2 * j] == T[r][1 + 2 * j]) a[j] = T[r][2 + 2 * j] * tot[(uint8_t)T[r][1 + 2 * j] - 1];
-      S("Teil ~: ~ + ~ + ~ + ~ = ~", 6, (num)(r + 1), z(T[r][0]), a[0], a[1], a[2], tot[r]);
+  ROWS {
+    if (chg || !ok(tot[ro])) continue;
+    O[ro][0] = V('T') = tot[ro];
+    if (tot[ro] > 0) some = true;
+    if (T[ro][1] == T[ro][1]) {
+      for (uint8_t j = 0; j < 3; j++) v_[j] = leaf(1 + 2 * j) ? 0 : T[ro][2 + 2 * j] * tot[(uint8_t)T[ro][1 + 2 * j] - 1];
+      S("Teil ~: ~ + ~ + ~ + ~ = ~", "N,?!0,A,B,C,T");
     }
   }
-  RT("Bedarf", chg ? "Zyklus: «in» prüfen" : s > 0 ? "steht in Spalte Total" : "–");
+  RT("Bedarf", chg ? "Zyklus, bitte Teile prüfen" : some ? "steht in Spalte Total" : "–");
 }
 /* ---------- 4 Absatz ---------- */
 static void csa(void) {
-  num m = P[0] != P[0] ? 10 : P[0], s = 0, n = 0;
-  for (uint8_t r = 0; r < cr; r++) if (used(r)) { num k = T[r][1] != T[r][1] ? 1 : T[r][1]; s += T[r][0] * k; n += k; }
-  R("CSAT %", 100 * s / (n * m)); R("Ø Score", s / n);
-  R("Summe Scores", n > 0 ? s : NONE); R("Antworten", n > 0 ? n : NONE);
-  if (n > 0) S("~ / (~ × ~) × 100 = ~%", 4, s, n, m, 100 * s / (n * m));
+  if (P[0] != P[0]) P[0] = 10;
+  X("S=0;C=0");
+  ROWS { if (T[ro][1] != T[ro][1]) T[ro][1] = 1; X("S=S+!0*!1;C=C+!1"); }
+  R("CSAT %:100*S/(C*a);Ø Score:S/C;Summe Scores:S@C;Antworten:C@C");
+  S("~ / (~ × ~) × 100 = ~%", "S,C,a,100*S/(C*a)");
 }
 static void ces(void) {
-  num s = 0, n = 0;
-  for (uint8_t r = 0; r < cr; r++) { s += (r + 1) * z(T[r][0]); n += z(T[r][0]); }
-  R("CES", s / n); R("Antworten", n > 0 ? n : NONE);
-  if (n > 0) S("~ / ~ = ~", 3, s, n, s / n);
+  X("S=0;C=0");
+  ROWS X("S=S+N*!0;C=C+!0");
+  R("CES:S/C;Antworten:C@C");
+  S("~ / ~ = ~", "S,C,S/C");
 }
 static void nps(void) {
-  num a = z(P[0]), b = z(P[1]), c = z(P[2]), n = a + b + c;
-  R("NPS", 100 * (a - c) / n); R("Antworten", n > 0 ? n : NONE);
-  R("Promotoren %", 100 * a / n); R("Detraktoren %", 100 * c / n);
-  if (n > 0) S("(~ − ~) / ~ × 100 = ~", 4, a, c, n, 100 * (a - c) / n);
+  X("A=?a;C=?c;N=A+?b+C");
+  R("NPS:100*(A-C)/N;Antworten:N@N;Promotoren %:100*A/N;Detraktoren %:100*C/N");
+  S("(~ − ~) / ~ × 100 = ~", "A,C,N,100*(A-C)/N");
 }
 static void per(void) {
-  num p = 1;
-  uint8_t n = 0;
-  for (uint8_t r = 0; r < cr; r++) if (used(r)) { num o = p; p *= pct(T[r][0]); S("~ × ~ = ~", 3, o, pct(T[r][0]), p); n++; }
-  R("Perfekt %", n ? 100 * p : NONE); R("Fehlerhaft %", n ? 100 - 100 * p : NONE);
+  X("P=1;N=0");
+  ROWS { X("O=P;P=P*%!0"); S("~ × ~ = ~", "O,%!0,P"); }
+  R("Perfekt %:100*P@N;Fehlerhaft %:100-100*P@N");
 }
 /* ---------- 5 Vorteile und CO2 ---------- */
 static void sco(void) {
-  num a = T[0][0] * T[0][1], b = T[1][0] * T[1][1], s = a + b, v = 100 * (s - P[0]) / s;
-  O[0][0] = a; O[1][0] = b;
-  R("Vorteil %", v); R("Getrennt total", s); R("Ersparnis", s - P[0]);
-  S("Getrennt: ~ + ~ = ~", 3, a, b, s);
-  S("(~ − ~) / ~ = ~%", 4, s, P[0], s, v);
+  X("A=&00*&01;B=&10*&11;S=A+B;V=100*(S-a)/S");
+  O[0][0] = V('A'); O[1][0] = V('B');
+  R("Vorteil %:V;Getrennt total:S;Ersparnis:S-a");
+  S("Getrennt: ~ + ~ = ~", "A,B,S");
+  S("(~ − ~) / ~ = ~%", "S,a,S,V");
 }
 static void sca(void) {
-  num k[2];
-  for (uint8_t c = 0; c < 2; c++) k[c] = z(T[1][c]) / T[0][c] + z(T[2][c]);
-  R("Stückkosten A", k[0]); R("Stückkosten B", k[1]);
-  R("Vorteil B %", 100 * (k[0] - k[1]) / k[0]); R("je Stück", k[0] - k[1]);
-  S("A: ~ / ~ + ~ = ~", 4, z(T[1][0]), T[0][0], z(T[2][0]), k[0]);
-  S("B: ~ / ~ + ~ = ~", 4, z(T[1][1]), T[0][1], z(T[2][1]), k[1]);
-  S("(~ − ~) / ~ = ~%", 4, k[0], k[1], k[0], 100 * (k[0] - k[1]) / k[0]);
+  X("A=?&10/&00+?&20;B=?&11/&01+?&21;V=100*(A-B)/A");
+  R("Stückkosten A:A;Stückkosten B:B;Vorteil B %:V;je Stück:A-B");
+  S("A: ~ / ~ + ~ = ~", "?&10,&00,?&20,A");
+  S("B: ~ / ~ + ~ = ~", "?&11,&01,?&21,B");
+  S("(~ − ~) / ~ = ~%", "A,B,A,V");
 }
 static void den(void) {
-  num g[2];
-  for (uint8_t c = 0; c < 2; c++) {
-    num n = T[0][c] + z(T[1][c]);
-    g[c] = P[0] * n - z(T[2][c]);
-    S(c ? "Stadt: ~ × ~ − ~ = ~" : "Land: ~ × ~ − ~ = ~", 4, P[0], n, z(T[2][c]), g[c]);
-  }
-  R("Gewinn Land", g[0]); R("Gewinn Stadt", g[1]); R("Vorteil Stadt", g[1] - g[0]);
-  S("~ − ~ = ~", 3, g[1], g[0], g[1] - g[0]);
+  X("M=&00+?&10;A=a*M-?&20;N=&01+?&11;B=a*N-?&21");
+  S("Land: ~ × ~ − ~ = ~", "a,M,?&20,A");
+  S("Stadt: ~ × ~ − ~ = ~", "a,N,?&21,B");
+  R("Gewinn Land:A;Gewinn Stadt:B;Vorteil Stadt:B-A");
+  S("~ − ~ = ~", "B,A,B-A");
 }
 static void co2(void) {
-  num s = 0;
-  uint8_t n = 0;
-  for (uint8_t r = 0; r < cr; r++) if (used(r)) {
-    O[r][0] = T[r][0] * T[r][1]; s += O[r][0]; n++;
-    S("~ × ~ = ~", 3, T[r][0], T[r][1], O[r][0]);
-  }
-  R("Total kg CO2e", n ? s : NONE); R("in Tonnen", n ? s / 1000 : NONE);
+  X("S=0;N=0");
+  ROWS { O[ro][0] = X("G=!0*!1;S=S+G;G"); S("~ × ~ = ~", "!0,!1,G"); }
+  R("Total kg CO2e:S@N;in Tonnen:S/1000@N");
 }
 static void rei(void) {
-  num d = P[1] - P[0];
-  R("REI", ok(d) ? (d < 0 ? 1 : 0) : NONE); RT("Element", !ok(d) ? "–" : d < 0 ? "kritisch" : "nicht kritisch");
+  num d = X("D=b-a;D");
+  if (ok(d)) V('D') = d < 0 ? 1 : 0;
+  R("REI:D"); RT("Element", !ok(d) ? "–" : d < 0 ? "kritisch" : "nicht kritisch");
 }
 /* ---------- 6 Kennzahlen ---------- */
 static void roi(void) {
-  num g = P[2] != P[2] ? P[0] * P[1] / 100 : P[2], v = z(P[3]) + z(P[4]) + z(P[5]);
-  num w = v - z(P[3]) * P[6] / 100, a = 100 * g / v, b = 100 * g / w;
-  R("ROI %", a); R("ROI neu %", b);
-  R("Diff. Punkte", b - a); R("Kapitalumschlag", P[0] / v);
-  R("Gewinn", g); R("Umsatzrend. %", 100 * g / P[0]);
-  R("Vermögen", v > 0 ? v : NONE); R("Verm. neu", w);
-  S("ROI = ~ / ~ = ~%", 3, g, v, a);
-  S("Vermögen neu = ~ − ~ × ~% = ~", 4, v, z(P[3]), P[6], w);
-  S("ROI neu = ~ / ~ = ~%", 3, g, w, b);
-  S("~ − ~ = ~ Punkte", 3, b, a, b - a);
+  if (P[2] != P[2]) X("G=a*b/100"); else X("G=c");
+  X("V=?d+?e+?f;W=V-?d*g/100;A=100*G/V;B=100*G/W");
+  R("ROI %:A;ROI neu %:B;Diff. Punkte:B-A;Kapitalumschlag:a/V;Gewinn:G;Umsatzrend. %:100*G/a;Vermögen:V@V;Verm. neu:W");
+  S("ROI = ~ / ~ = ~%", "G,V,A");
+  S("Vermögen neu = ~ − ~ × ~% = ~", "V,?d,g,W");
+  S("ROI neu = ~ / ~ = ~%", "G,W,B");
+  S("~ − ~ = ~ Punkte", "B,A,B-A");
 }
-static void bes(num a, num b) {
-  R("Total A", a); R("Total B", b);
-  num d = a - b;
-  RT("Besser", !ok(d) ? "–" : d < 0 ? "Angebot A" : d > 0 ? "Angebot B" : "gleich"); R("Differenz", d < 0 ? -d : d);
+static void bes(void) {
+  num d = X("D=A-B;D");
+  if (d < 0) X("D=-D");
+  R("Total A:A;Total B:B");
+  RT("Besser", !ok(d) ? "–" : d < 0 ? "Angebot A" : d > 0 ? "Angebot B" : "gleich"); R("Differenz:D");
 }
 static void tco(void) {
-  num t[2];
-  for (uint8_t c = 0; c < 2; c++) {
-    num e = z(T[0][c]) + z(T[6][c]) + z(T[7][c]), j = 0;
-    bool any = false;
-    for (uint8_t r = 0; r < cr; r++) if (T[r][c] == T[r][c]) any = true;
-    for (uint8_t r = 1; r < 6; r++) j += z(T[r][c]);
-    t[c] = any ? e + P[0] * j - z(T[8][c]) : NONE;
-    S(c ? "B: ~ + ~ × ~ − ~ = ~" : "A: ~ + ~ × ~ − ~ = ~", 5, e, P[0], j, z(T[8][c]), t[c]);
-  }
-  bes(t[0], t[1]);
+  bool any[2] = {false, false};
+  for (uint8_t c = 0; c < 2; c++) for (uint8_t r = 0; r < cr; r++) if (T[r][c] == T[r][c]) any[c] = true;
+  X("E=?&00+?&60+?&70;J=?&10+?&20+?&30+?&40+?&50;A=E+a*J-?&80");
+  if (!any[0]) X("A=0/0");
+  S("A: ~ + ~ × ~ − ~ = ~", "E,a,J,?&80,A");
+  X("E=?&01+?&61+?&71;J=?&11+?&21+?&31+?&41+?&51;B=E+a*J-?&81");
+  if (!any[1]) X("B=0/0");
+  S("B: ~ + ~ × ~ − ~ = ~", "E,a,J,?&81,B");
+  bes();
 }
 static void tlc(void) {
-  num t[2];
-  for (uint8_t c = 0; c < 2; c++) {
-    num p = T[0][c], g = z(T[1][c]), w = p + g * z(T[2][c]) + g * z(T[3][c]), s = p * z(T[7][c]) / 100;
-    num x = w * (1 + z(T[5][c]) / 100);
-    t[c] = x + z(T[4][c]) + z(T[6][c]) + s;
-    S(c ? "B: Zollwert ~ × ~ = ~" : "A: Zollwert ~ × ~ = ~", 3, w, 1 + z(T[5][c]) / 100, x);
-    S("+ ~ + ~ + ~ = ~", 4, z(T[4][c]), z(T[6][c]), s, t[c]);
-  }
-  bes(t[0], t[1]);
+  X("W=&00+?&10*?&20+?&10*?&30;U=1+?&50/100;X=W*U;S=&00*?&70/100;A=X+?&40+?&60+S");
+  S("A: Zollwert ~ × ~ = ~", "W,U,X"); S("+ ~ + ~ + ~ = ~", "?&40,?&60,S,A");
+  X("W=&01+?&11*?&21+?&11*?&31;U=1+?&51/100;X=W*U;S=&01*?&71/100;B=X+?&41+?&61+S");
+  S("B: Zollwert ~ × ~ = ~", "W,U,X"); S("+ ~ + ~ + ~ = ~", "?&41,?&61,S,B");
+  bes();
 }
 static void wc(void) {
-  num a = z(P[0]) + z(P[1]) + z(P[2]), b = z(P[3]) + z(P[4]);
-  if (a == 0 || b == 0) a = b = NONE;
-  R("Working Cap. %", 100 * a / b); R("absolut", a - b); R("Umlaufverm.", a); R("Kurzfr. Verb.", b);
-  S("~ / ~ × 100 = ~%", 3, a, b, 100 * a / b);
+  X("A=?a+?b+?c;B=?d+?e;A=A@B;B=B@A;A=A@B");
+  R("Working Cap. %:100*A/B;absolut:A-B;Umlaufverm.:A;Kurzfr. Verb.:B");
+  S("~ / ~ × 100 = ~%", "A,B,100*A/B");
 }
 static void c2c(void) {
-  num x = P[0] + P[1] - P[2];
-  R("Cash-to-Cash", x);
-  S("~ + ~ − ~ = ~ Tage", 4, P[0], P[1], P[2], x);
+  X("X=a+b-c");
+  R("Cash-to-Cash:X");
+  S("~ + ~ − ~ = ~ Tage", "a,b,c,X");
 }
 
 static const Calc beschaffung[] = {

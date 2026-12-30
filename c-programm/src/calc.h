@@ -14,7 +14,7 @@ typedef struct {
   void (*fn)(void);
 } Calc;
 typedef struct { const char *name, *desc; const Calc *c; uint8_t n; } Cat;
-typedef struct { const char *label; num v; const char *txt; } Res;
+typedef struct { char label[24]; num v; const char *txt; } Res;
 extern const Cat cats[6];
 extern num P[10], T[MAXR][MAXC], O[MAXR][4];
 extern Res res[12];
