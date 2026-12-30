@@ -59,9 +59,9 @@ Solange SCMPRO läuft, schaltet der Rechner nicht von selbst aus. Nach Gebrauch 
 
 ## SCMBILD: Modelle als Bild
 
-![Die drei Beschaffungsportfolios](modelle/bilder/modelle.png)
+![Die fünf Seiten von SCMBILD](modelle/bilder/modelle.png)
 
-Eigenes kleines Programm ([`SCMBILD.8xp`](modelle/SCMBILD.8xp), 18 KB), Start wie SCMPRO. Zeigt das Beschaffungsportfolio für 1 Produkte, 2 Lieferanten und 3 das Beispiel Océ (Druckerhersteller). Blättern mit den Pfeilen oder direkt mit `1`, `2`, `3`, beenden mit `graph`, `mode` oder `clear`. Weitere 2×2-Modelle kommen in `modelle/src/main.c` in die Liste `models[]`. Bauen: `python3 c-programm/tools/font.py SCHRIFTORDNER modelle`, dann `make` in `modelle/`.
+Eigenes kleines Programm ([`SCMBILD.8xp`](modelle/SCMBILD.8xp), 21 KB), Start wie SCMPRO. Zeigt das Beschaffungsportfolio für 1 Produkte, 2 Lieferanten und 3 das Beispiel Océ (Druckerhersteller), dazu die ABC- und XYZ-Analyse als 4 Grafik und 5 Merkmale. Blättern mit den Pfeilen oder direkt mit `1` bis `5`, beenden mit `graph`, `mode` oder `clear`. Weitere 2×2-Modelle kommen in `modelle/src/main.c` in die Liste `models[]`, andere Bilder als eigene Funktion wie `abc_chart`. Bauen: `python3 c-programm/tools/font.py SCHRIFTORDNER modelle`, dann `make` in `modelle/`.
 
 ## App-Version mit Eingabemasken
 

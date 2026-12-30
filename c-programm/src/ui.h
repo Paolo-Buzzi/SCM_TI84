@@ -2,7 +2,11 @@
 #define UI_H
 #include "plat.h"
 /* Stil = Farbpaar; Palettenindex = Stil * 4 + Stufe (0 Grund ... 3 Schrift) */
-enum { ST_CAT0, ST_BG = 6, ST_FIELD, ST_MUTED, ST_MUTEDW, ST_ACTIVE, ST_RES, ST_RESM, ST_KEY, ST_ERR, ST_LINE, ST_N };
+enum { ST_CAT0, ST_BG = 6, ST_FIELD, ST_MUTED, ST_MUTEDW, ST_ACTIVE, ST_RES, ST_RESM, ST_KEY, ST_ERR, ST_LINE,
+#ifdef MODELLE
+  ST_BLUE, ST_GREEN, ST_RED, ST_T1, ST_T2, ST_T3,   /* farbige Schrift, getoente Flaechen */
+#endif
+  ST_N };
 #define BGC(s) ((uint8_t)((s) * 4))
 #define FGC(s) ((uint8_t)((s) * 4 + 3))
 enum { F_S, F_M, F_L };
