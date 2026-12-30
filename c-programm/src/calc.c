@@ -221,7 +221,8 @@ static void eoq(void) {
   bool gut = d > -(num)0.5 && d < (num)0.5;
   R("Opt. Menge:X"); RT("Heute optimal", !ok(d) ? "–" : gut ? "Ja" : "Nein");
   R("Liefer./Monat:a/X/12;Liefer./Jahr:a/X;Ø Best. heute:e/2+M;Ø Best. optimal:X/2+M;"
-    "Kosten heute:Y;Kosten optimal:K;Reichw. Monate:(X/2+M)/a*12");
+    "Kosten heute:Y;Kosten optimal:K");
+  RT("Höhere Fracht", ok(X("X")) ? "seltener" : "–");
   RT("Neu", !ok(d) ? "–" : gut ? "gleich" : d < 0 ? "öfter bestellen" : "seltener best.");
   S("Lagerkosten je Stück = ~ × ~% = ~", "c,d,L");
   S("√(2 × ~ × ~ / ~) = ~", "a,b,L,X");

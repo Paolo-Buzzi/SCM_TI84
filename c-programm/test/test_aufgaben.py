@@ -3,10 +3,10 @@ import sys
 from scm import *
 F = fields
 A = [  # Aufgabe, Tasten, erwartete Werte
- (1, "11" + F("36000 225 900 20 1500"), {"Opt. Menge": "300", "Heute optimal": "Nein", "Liefer./Monat": "10", "Ø Best. heute": "750", "Ø Best. optimal": "150", "Neu": "öfter bestellen"}),
+ (1, "11" + F("36000 225 900 20 1500"), {"Höhere Fracht": "seltener", "Opt. Menge": "300", "Heute optimal": "Nein", "Liefer./Monat": "10", "Ø Best. heute": "750", "Ø Best. optimal": "150", "Neu": "öfter bestellen"}),
  (2, "22" + F("0.5 _ 500 560 540 580"), {"Nächste Prognose": "557.5", "für Periode": "5"}),
  (3, "62" + F("5 25000 50000 5000 3000 10000 6000 3000 2000 400 200 _ _ _ _ 3000 2000"), {"Angebot A": "120'000", "Angebot B": "108'000", "Besser": "Angebot B"}),
- (4, "11" + F("18000 400 3600 10 750"), {"Opt. Menge": "200", "Heute optimal": "Nein", "Liefer./Jahr": "90", "Ø Best. heute": "375", "Ø Best. optimal": "100"}),
+ (4, "11" + F("18000 400 3600 10 750"), {"Höhere Fracht": "seltener", "Opt. Menge": "200", "Heute optimal": "Nein", "Liefer./Jahr": "90", "Ø Best. heute": "375", "Ø Best. optimal": "100"}),
  (5, "22" + F("0.5 _ 280 320 310 330"), {"O1.1": "280", "O2.1": "280", "O3.1": "300", "O4.1": "305", "O5.1": "317.5", "Mittelwert Ist": "310"}),
  (6, "12" + F("80 165 220 70 200 360 100 5 150 170 900 100"), {"Grösster Einfluss": "a", "Kleinstes Risiko": "b", "O3.2": "10"}),
  (7, "61" + F("6.5 640000 155000 17000 295000 12.6"), {"Steigt um Pkt.": "0.3888", "ROI %": "8.908", "ROI neu %": "9.297"}),
@@ -53,6 +53,7 @@ A = [  # Aufgabe, Tasten, erwartete Werte
  # Sonderfaelle
  ("Grosse Zahl", "34" + F("123456789 98765 52"), {"Kapital": "12'193'209'765'585"}),
  ("Working Capital ohne Schulden", "64" + F("100 20"), {"Working Cap. %": "–", "Kurzfr. Verb.": "–"}),
+ ("Bestellmenge leer", "11", {"Höhere Fracht": "–"}),
  ("leer", "33", {"Durchlaufzeit": "–"}),
  ("Durch 0", "33" + F("5 0"), {"Durchlaufzeit": "–"}),
  ("Rückwärts", "33" + F("_ 8 5"), {"Bestand": "40"}),

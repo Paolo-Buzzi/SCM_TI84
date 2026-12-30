@@ -1,5 +1,5 @@
 # Dauertest mit Zufallseingaben auf dem emulierten Prozessor, mit Schreibwaechter:
-# python3 dauertest_ez80.py ENDE_BSS VON BIS PFAD/ez80 PFAD/scm.bin  (Adressen aus z80-none-elf-nm: ___bss_high, ___data_low)
+# python3 dauertest_ez80.py ENDE_BSS ANFANG_DATA VON BIS PFAD/ez80 PFAD/scm.bin  (Adressen aus z80-none-elf-nm: ___bss_high, ___data_low)
 import sys,random,subprocess,time; 
 from concurrent.futures import ThreadPoolExecutor
 from scm import *
@@ -14,11 +14,11 @@ def keys(seed):
     return k
 def one(s):
     k=keys(s); h=run(exe,k)[1]
-    p=subprocess.run(sys.argv[4:6],input=raw(k+"G"),capture_output=True,env={'BSS':BSS,'DATA':'d29fb5'},timeout=60)
+    p=subprocess.run(sys.argv[5:7],input=raw(k+"G"),capture_output=True,env={'BSS':BSS,'DATA':sys.argv[2]},timeout=60)
     N=77312; o=p.stdout; e=p.stderr.decode()
     same=len(o)==N*len(h) and all(h[i][512:]==o[i*N+512:(i+1)*N] for i in range(len(h)))
     return s,same,p.returncode,'ende=2' in e,int(e.split('stack=')[1].split()[0]),e
-with ThreadPoolExecutor(4) as ex: R=list(ex.map(one,range(int(sys.argv[2]),int(sys.argv[3]))))
+with ThreadPoolExecutor(4) as ex: R=list(ex.map(one,range(int(sys.argv[3]),int(sys.argv[4]))))
 bad=[x for x in R if not x[1] or x[2] or not x[3]]
 print(len(R),'Laeufe, Probleme:',len(bad),'max. Stapel',max(x[4] for x in R),'Byte',round(time.time()-t0),'s')
 for b in bad[:4]: print(b, keys(b[0])[:80])

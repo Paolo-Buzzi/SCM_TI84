@@ -85,7 +85,7 @@ Die Python- und die TI-Basic-Version laufen ohne Jailbreak (arTIfiCE). Wer RAM l
 
 | Menü | Inhalt |
 |---|---|
-| Beschaffung | Optimale Bestellmenge (EOQ, mit Reichweite und Kosten), Kraljic, ABC-Analyse, operative Beschaffungskosten |
+| Beschaffung | Optimale Bestellmenge (EOQ, mit Kosten und Wirkung höherer Fracht), Kraljic, ABC-Analyse, operative Beschaffungskosten |
 | Prognose | Mittelwert (einfach und gleitend), exponentielle Glättung, Prognosefehler |
 | Produktion | Nettobedarf, OEE, Durchlaufzeit, gebundenes Kapital, Wartezeit, Gozintograph |
 | Absatz | CSAT, CES, NPS |
