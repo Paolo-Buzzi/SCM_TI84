@@ -2,7 +2,9 @@
 import glob, os, sys
 from PIL import Image, ImageDraw, ImageFont
 here = os.path.dirname(os.path.abspath(__file__))
-src = "".join(open(f, encoding="utf-8").read() for f in glob.glob(here + "/../src/*.c") if not f.endswith("font.c"))
+# font.py [SCHRIFTORDNER [PROJEKTORDNER]]; ohne Projektordner fuer SCMPRO
+proj = sys.argv[2] if len(sys.argv) > 2 else here + "/.."
+src = "".join(open(f, encoding="utf-8").read() for f in glob.glob(proj + "/src/*.c") if not f.endswith("font.c"))
 extra = sorted({c for c in src if ord(c) > 126})
 chars = [chr(i) for i in range(32, 127)] + extra
 D = sys.argv[1] if len(sys.argv) > 1 else "/usr/share/fonts/opentype/inter/"
@@ -14,10 +16,10 @@ def used(*pat):                                  # nur Zeichen, die in dieser Sc
     t = "".join("".join(re.findall(p, src)) for p in pat)
     return set(t)
 name = r'\{"([^"]*)", "[^"]*", '
-main = open(here + "/../src/main.c", encoding="utf-8").read()
+main = open(proj + "/src/main.c", encoding="utf-8").read()
 L = used(name, r'F_L[^;\n]*"([^"]*)"') | set("0123456789")
 M = used(name, r'F_M[^;\n]*"([^"]*)"', r'"([^":;]*)"(?= :|\)|;)') | set("0123456789.'-–zugrossNr ")
-sub = [None, M, L]
+sub = [None, M, L] if proj != (sys.argv[2:] or [0])[0] else [None] * 3
 specs = [("Inter-Medium.otf", 11.5, 14, 11), ("Inter-Bold.otf", 12, 15, 12), ("Inter-Bold.otf", 15, 18, 14)]
 for n, (fn, size, h, base) in enumerate(specs):
     f = ImageFont.truetype(D + fn, size)
@@ -39,6 +41,6 @@ for n, (fn, size, h, base) in enumerate(specs):
     for nm, t, a in (("w", "uint8_t", W), ("o", "uint16_t", O), ("d", "uint8_t", B)):
         out.append("static const %s f%d%s[] = {%s};" % (t, n, nm, ",".join(map(str, a))))
 out.append("const Font fonts[3] = {%s};" % ",".join("{%d,f%dw,f%do,f%dd}" % (s[2], i, i, i) for i, s in enumerate(specs)))
-open(here + "/../src/font.c", "w", encoding="utf-8").write("\n".join(out) + "\n")
+open(proj + "/src/font.c", "w", encoding="utf-8").write("\n".join(out) + "\n")
 print('M:', ''.join(sorted(M)), '\nL:', ''.join(sorted(L)))
 print(len(chars), "Zeichen, extra:", "".join(extra))

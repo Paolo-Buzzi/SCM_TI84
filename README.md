@@ -57,6 +57,12 @@ Solange SCMPRO läuft, schaltet der Rechner nicht von selbst aus. Nach Gebrauch 
 
 **Selbst bauen:** [CE C Toolchain](https://github.com/CE-Programming/toolchain) installieren, dann `make` in `c-programm/`. Tests: `python3 test/test_aufgaben.py`. Schrift: Inter (SIL Open Font License, siehe `c-programm/SCHRIFT-LIZENZ.txt`).
 
+## SCMBILD: Modelle als Bild
+
+![Beschaffungsportfolio](modelle/bilder/beschaffungsportfolio.png)
+
+Eigenes kleines Programm ([`SCMBILD.8xp`](modelle/SCMBILD.8xp), 16 KB), Start wie SCMPRO. Zeigt das Beschaffungsportfolio (Lieferanten). Beenden mit `graph`, `mode` oder `clear`. Weitere 2×2-Modelle kommen in `modelle/src/main.c` in die Liste `models[]`, danach blättern die Pfeiltasten. Bauen: `python3 c-programm/tools/font.py SCHRIFTORDNER modelle`, dann `make` in `modelle/`.
+
 ## App-Version mit Eingabemasken
 
 `ti-basic/SCMAPP.8xp` zeigt pro Rechnung eine Maske mit allen Feldern, bedient wie eine App. Auf den Rechner ziehen, dann `prgm`, TI-Basic, `SCMAPP`. Braucht OS 5.2 oder neuer, keinen Jailbreak.
