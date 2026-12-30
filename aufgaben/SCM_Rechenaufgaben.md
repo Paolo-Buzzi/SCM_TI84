@@ -38,6 +38,7 @@ Die Spalte TI-84 zeigt die Menüwahl im Programm SCM: «1, 1» heisst zuerst 1, 
 | Total Landed Cost                | (Preis + Fracht + Zoll) × (1 + Steuer) + Verzollung + Zustellung + Ausschuss | 6, 3  | 41, 42            |
 | Working Capital in %             | Umlaufvermögen / kurzfristige Verbindlichkeiten × 100                        | 6, 4  | 36, 37            |
 | Cash-to-Cash                     | DOH + DSO − DPO                                                              | 6, 5  | 38                |
+| Operative Beschaffungskosten | Bestellauslösung + Bestellüberwachung + Abwicklung + Lieferantenevaluation | 1, 4 | 9 |
 
 ## Altprüfungen
 

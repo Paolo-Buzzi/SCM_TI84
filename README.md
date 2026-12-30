@@ -31,7 +31,7 @@ Dazu gibt es in `aufgaben/` 47 Rechenaufgaben mit Lösungen und einer Formeltabe
 | `trace` | Formel und Lösungsweg mit deinen Zahlen |
 | `graph` | Programm beenden (Eingaben gehen verloren) |
 
-Das Resultat erscheint unten, sobald genug Felder ausgefüllt sind. Leere Felder mit «(opt.)» darf man auslassen. Die Menünummern stimmen mit der Formeltabelle in `aufgaben/` überein. Neu sind Operative Kosten (1, 4), Lagerreichweite (2, 4) und Perfekte Bestellung (4, 4).
+Das Resultat erscheint unten, sobald genug Felder ausgefüllt sind. Leere Felder mit «(opt.)» darf man auslassen. Die Menünummern stimmen mit der Formeltabelle in `aufgaben/` überein. Neu gegenüber Python und TI-Basic sind Lagerreichweite (2, 4) und Perfekte Bestellung (4, 4).
 
 Solange SCMPRO läuft, schaltet der Rechner nicht von selbst aus. Nach Gebrauch mit `graph` beenden.
 
@@ -51,11 +51,13 @@ Solange SCMPRO läuft, schaltet der Rechner nicht von selbst aus. Nach Gebrauch 
 3. **Python starten:** Taste `prgm`, Python App, `SCM` auswählen und ausführen.
    **TI-Basic starten:** Taste `prgm`, TI-Basic, `SCM`.
 
+Die Python- und die TI-Basic-Version laufen ohne Jailbreak (arTIfiCE). Wer RAM löscht, verliert nicht archivierte Programme: danach neu übertragen.
+
 ### Rechnungen
 
 | Menü | Inhalt |
 |---|---|
-| Beschaffung | Optimale Bestellmenge (EOQ, mit Reichweite und Kosten), Kraljic, ABC-Analyse |
+| Beschaffung | Optimale Bestellmenge (EOQ, mit Reichweite und Kosten), Kraljic, ABC-Analyse, operative Beschaffungskosten |
 | Prognose | Mittelwert (einfach und gleitend), exponentielle Glättung, Prognosefehler |
 | Produktion | Nettobedarf, OEE, Durchlaufzeit, gebundenes Kapital, Wartezeit, Gozintograph |
 | Absatz | CSAT, CES, NPS |
@@ -64,9 +66,10 @@ Solange SCMPRO läuft, schaltet der Rechner nicht von selbst aus. Nach Gebrauch 
 
 ### Eingabe
 
+- Die Fragen kommen in der gleichen Reihenfolge und mit den gleichen Begriffen wie in den Übungsaufgaben.
+- Fehlt eine Zeile in der Aufgabe (zum Beispiel bei TCO): in Python nur `enter` drücken, in TI-Basic `0` eingeben.
 - Prozentwerte als Zahl eingeben: 11 % ist `11`. Ausnahme: OEE-Faktoren als `0.76`.
 - In Python sind Rechnungen als Eingabe möglich, zum Beispiel `20+30+5`.
-- Fragt das Programm nach etwas Optionalem, steht «0=nein» dabei.
 
 ### Stand
 

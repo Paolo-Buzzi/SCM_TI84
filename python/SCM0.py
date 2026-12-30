@@ -1,14 +1,16 @@
 # Hilfsfunktionen
-def q(t):
+def q(t,z=None):
   while True:
     s=input(t+": ")
+    if s=="" and z!=None:
+      return z
     try:
       return float(eval(s))
     except Exception:
       print("Zahl eingeben")
 
-def qi(t):
-  return int(q(t))
+def qi(t,z=None):
+  return int(q(t,z))
 
 def p(t,x,n=2):
   s="%.*f"%(n,x)
@@ -20,6 +22,15 @@ def p(t,x,n=2):
 
 def w():
   input("[enter]")
+
+def bes(n,r):
+  p(n[0],r[0])
+  p(n[1],r[1])
+  i=0
+  if r[1]<r[0]:
+    i=1
+  print("Besser:",n[i])
+  p("Antwort",r[i])
 
 def wahl(t,n,z):
   print("--",t,"--")
