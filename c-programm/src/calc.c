@@ -12,8 +12,14 @@ char steps[8][90];
 uint8_t nsteps;
 bool want_steps;
 
-bool ok(num x) { return x - x == 0; }          /* weder leer (NaN) noch unendlich */
-static num z(num x) { return x != x ? 0 : x; }  /* leer = 0 */
+/* Direkt an den Bits pruefen, Gleitkomma ist auf dem Rechner langsam */
+static bool special(const num *x) {            /* leer (NaN) oder unendlich */
+  const uint8_t *b = (const uint8_t *)x;
+  return (b[7] & 0x7F) == 0x7F && b[6] >= 0xF0;
+}
+static bool empty(const num *x) { return special(x) && *x != *x; }
+bool ok(num x) { return !special(&x); }
+static num z(num x) { return empty(&x) ? 0 : x; }  /* leer = 0 */
 
 /* 1234567.891 -> 1'234'567.89 */
 void fmt(num x, char *b) {
@@ -194,7 +200,7 @@ static void S(const char *f, const char *x) {
   nsteps++;
 }
 static uint8_t cr, cc;                          /* Tabellengroesse der aktuellen Rechnung */
-static bool used(uint8_t r) { for (uint8_t c = 0; c < cc; c++) if (T[r][c] == T[r][c]) return true; return false; }
+static bool used(uint8_t r) { for (uint8_t c = 0; c < cc; c++) if (!empty(&T[r][c])) return true; return false; }
 /* naechste benutzte Zeile: setzt ro und N = Zeilennummer */
 static bool next(int8_t *r) {
   while (++*r < cr) if (used((uint8_t)*r)) { ro = (uint8_t)*r; V('N') = ro + 1; return true; }

@@ -18,6 +18,8 @@ enum { K_DOWN = 1, K_LEFT, K_RIGHT, K_UP, K_ENTER = 9, K_ADD, K_SUB, K_MUL, K_DI
 extern uint8_t *vbuf;                       /* unsichtbarer Bildpuffer */
 void plat_init(const uint16_t *pal, uint8_t n);
 void plat_flip(void);
+void plat_show(int x, int y, int w, int h);  /* Rechteck aus dem Puffer auf den Bildschirm kopieren */
+void plat_scroll(int y, int h, int d);      /* h Zeilen auf dem Bildschirm um d nach oben schieben */
 uint8_t plat_key(void);                     /* wartet auf eine Taste */
 void plat_poll(void);                       /* merkt sich eine Taste, die gerade gedrueckt wird */
 bool plat_pending(void);                    /* wartet schon eine Taste? */

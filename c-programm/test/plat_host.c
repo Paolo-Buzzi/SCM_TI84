@@ -4,11 +4,20 @@
 #include "../src/ui.h"
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 static uint8_t b0[SW * SH + SW * 4], b1[SW * SH + SW * 4], *shown = b0;
 uint8_t *vbuf = b1;
 static uint16_t pal[256];
 void plat_init(const uint16_t *p, uint8_t n) { for (int i = 0; i < n; i++) pal[i] = p[i]; }
 void plat_flip(void) { uint8_t *t = shown; shown = vbuf; vbuf = t; }
+void plat_show(int x, int y, int w, int h) {
+  unsigned o = (unsigned)y * SW + (unsigned)x;
+  for (; h; h--, o += SW) memcpy(shown + o, vbuf + o, (size_t)w);
+}
+void plat_scroll(int y, int h, int d) {
+  uint8_t *a = shown + (unsigned)(d > 0 ? y : y - d) * SW, *b = shown + (unsigned)(d > 0 ? y + d : y) * SW;
+  memmove(a, b, (size_t)h * SW);
+}
 void plat_exit(void) {}
 void plat_poll(void) {}
 bool plat_pending(void) { return false; }

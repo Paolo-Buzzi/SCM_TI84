@@ -17,13 +17,15 @@ uint8_t port_read_byte(uint16_t a){return 0;} void port_write_byte(uint16_t a,ui
 uint32_t sched_event_next_cycle(){return 0xFFFFFFFF;} bool unprivileged_code(void){return true;}
 static int idle; static uint64_t busyc; static uint32_t prof[1<<18];
 static uint32_t bssend=0xD13FD8; static int alien; static uint32_t datalo;
+static uint64_t v1,v2; static int lk=-1;
+static void tlog(uint64_t c){ if(lk>=0&&getenv("TIMES"))fprintf(stderr,"K %d %.2f %.2f %.2f\n",lk,v1/48e3,v2/48e3,c/48e3); lk=-1; v1=v2=0;}
 static uint8_t nextkey(void){
   static int rate=-1; if(rate<0)rate=getenv("RATE")?atoi(getenv("RATE"))*48000:0;
   if(!idle){busyc=cpu.cycles; if(!rate||cpu.cycles<rate)return 0; int p=getchar(); if(p==EOF||p>=0xFD){ungetc(p,stdin);return 0;} nk++; cpu.cycles=0; return p;} idle=0;
   uint64_t c=busyc; if(nk){ if(c-last>worst)worst=c-last; tot+=c-last;}
-  for(;;){int k=getchar(); if(k==EOF)longjmp(J,1);
+  for(;;){int k=getchar(); if(k==EOF){tlog(c);longjmp(J,1);}
     if(k==0xFE){uint32_t b=M[0xE30010]|M[0xE30011]<<8|M[0xE30012]<<16; fwrite(M+0xE30200,1,512,stdout); fwrite(M+b,1,76800,stdout);}
-    else if(k==0xFD)continue; else {nk++; cpu.cycles=0; last=0; return k;}}
+    else if(k==0xFD)continue; else {tlog(c); lk=k; nk++; cpu.cycles=0; last=0; return k;}}
 }
 uint8_t mem_read_cpu(uint32_t a,bool f){ a&=0xFFFFFF; 
   if(a>=0xD00000&&a<0xE00000)cpu.cycles+=4; else cpu.cycles+=2;
@@ -33,6 +35,7 @@ uint8_t mem_read_cpu(uint32_t a,bool f){ a&=0xFFFFFF;
   if((cpu.registers.SPL&0xFFFFFF)<minsp&&(cpu.registers.SPL&0xFFFFFF)>0xD00000)minsp=cpu.registers.SPL&0xFFFFFF;
   if(a==0xFF0000)return nextkey(); if(a==0xE30020)return 4; return M[a];}
 void mem_write_cpu(uint32_t a,uint8_t v){a&=0xFFFFFF; cpu.cycles+=2; if(a<0xD00000){fprintf(stderr,"WRITE %06x pc %06x\n",a,cpu.registers.PC);longjmp(J,3);}
+  { static uint32_t fb; if(a>=0xE30010&&a<0xE30013){if(!v1)v1=cpu.cycles;v2=cpu.cycles;} else if(a>=0xD40000&&a<0xD65800){fb=M[0xE30010]|M[0xE30011]<<8|M[0xE30012]<<16; if(a>=fb&&a<fb+76800){if(!v1)v1=cpu.cycles;v2=cpu.cycles;}}}
   bool okw=(a>=0xD40000&&a<0xD65800)||(a>=0xD052C6&&a<bssend)||(a>=0xD1987E&&a<=0xD1A87E)||(a>=0xD1A893&&a<0xD1A913)||(a>=0xD00080&&a<0xD00100)||(a>=0xE30000&&a<0xE30400)||a==0xE00305||(a>=datalo&&a<datalo+3)||cpu.registers.PC<0xD1A913;  // Startcode der Toolchain stellt Zeitgeber ein
 
   if(!okw){static int w; if(w++<5)fprintf(stderr,"FREMDER SCHREIBZUGRIFF %06x pc %06x\n",a,cpu.registers.PC); alien++;}
