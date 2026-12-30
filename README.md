@@ -5,6 +5,8 @@ Rechenprogramm für das FHNW-Modul Supply Chain Management. Es fragt die Werte a
 - `python/`: Python-Version (empfohlen), 8 Dateien
 - `ti-basic/`: TI-Basic-Version, eine Datei (`SCM.8xp`), dazu der Quelltext zum Lesen oder Abtippen (`SCM.txt`)
 
+Dazu gibt es in `aufgaben/` 47 Rechenaufgaben mit Lösungen und einer Formeltabelle mit der Menüwahl: [online lesen](aufgaben/SCM_Rechenaufgaben.md) oder als [Word-Datei](aufgaben/SCM_Rechenaufgaben.docx).
+
 ## Installieren
 
 1. Rechner per USB verbinden und [TI Connect CE](https://education.ti.com/de/products/computer-software/ti-connect-ce-sw) öffnen.
