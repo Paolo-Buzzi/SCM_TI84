@@ -1,0 +1,381 @@
+Lbl 0
+ClrHome
+Menu("SCM RECHNER","BESCHAFFUNG",A,"PROGNOSE",B,"PRODUKTION",C,"ABSATZ",D,"VORTEILE+CO2",E,"KENNZAHLEN",F,"ENDE",Z)
+Lbl A
+Menu("BESCHAFFUNG","BESTELLMENGE",A1,"KRALJIC",A2,"ABC-ANALYSE",A3,"ZURUECK",0)
+Lbl B
+Menu("PROGNOSE","MITTELWERT",B1,"EXP. GLAETTUNG",B2,"PROGNOSEFEHLER",B3,"ZURUECK",0)
+Lbl C
+Menu("PRODUKTION","NETTOBEDARF",C1,"OEE",C2,"DURCHLAUFZEIT",C3,"GEB. KAPITAL",C4,"WARTEZEIT",C5,"GOZINTOGRAPH",C6,"ZURUECK",0)
+Lbl D
+Menu("ABSATZ","CSAT",D1,"CES",D2,"NPS",D3,"ZURUECK",0)
+Lbl E
+Menu("VORTEILE+CO2","SCOPE",E1,"SCALE",E2,"DENSITY",E3,"CO2",E4,"REI: TTR/TTS",E5,"ZURUECK",0)
+Lbl F
+Menu("KENNZAHLEN","ROI",F1,"TCO",F2,"TLC",F3,"WORKING CAP.",F4,"CASH-TO-CASH",F5,"ZURUECK",0)
+Lbl A1
+ClrHome
+Input "JAHRESBEDARF:",B
+Input "KOSTEN/BEST.:",K
+Input "PREIS/STK:",P
+Input "LAGERSATZ %:",S
+√(2BK/(PS/100))→X
+Disp "BESTELLMENGE",round(X,2)
+Disp "BESTELL./JAHR",round(B/X,2)
+Disp "BESTELL./MONAT",round(B/X/12,2)
+Pause 
+Disp "MITTL. BESTAND",round(X/2,2)
+Disp "REICHW. MONATE",round(6X/B,2)
+Disp "REICHW. TAGE360",round(180X/B,1)
+Pause 
+Disp "KOSTEN/JAHR",round(BK/X+XPS/200,2)
+Input "AKTUELL (0=NEIN)",Y
+If Y=0
+Goto 0
+Disp "BESTAND AKTUELL",round(Y/2,2)
+Disp "KOSTEN AKTUELL",round(BK/Y+YPS/200,2)
+If X<Y
+Disp "NEU: OEFTER"
+If X>Y
+Disp "NEU: SELTENER"
+Pause 
+Goto 0
+Lbl A2
+ClrHome
+Input "ANZ. PRODUKTE:",N
+{0→L₁
+{0→L₂
+For(I,1,N)
+Disp "PRODUKT",I
+Input "EINKAUF:",E
+Input "VERKAUF:",V
+Input "VRL:",G
+Input "NICHT VRL:",H
+(V-E)(G+H)→L₁(I)
+H/(G+H)→L₂(I)
+End
+sum(L₁)→S
+For(I,1,N)
+ClrHome
+Disp "PRODUKT",I
+Disp "WIRKUNG",round(L₁(I)/S,4)
+Disp "RISIKO",round(L₂(I),4)
+Pause 
+Disp "SICHERH.",round(1-L₂(I),4)
+Pause 
+End
+Goto 0
+Lbl A3
+ClrHome
+Input "ANZ. ARTIKEL:",N
+{0→L₁
+For(I,1,N)
+Disp "ARTIKEL",I
+Input "MENGE:",M
+Input "PREIS:",P
+MP→L₁(I)
+End
+sum(L₁)→S
+For(I,1,N)
+ClrHome
+Disp "ARTIKEL",I
+Disp "WERT",L₁(I)
+Disp "ANTEIL %",round(100L₁(I)/S,2)
+Pause 
+End
+Goto 0
+Lbl B1
+ClrHome
+Disp "NUR DIE WERTE","EINGEBEN, DIE","ZAEHLEN"
+Input "ANZ. WERTE:",N
+0→S
+For(I,1,N)
+Input "WERT:",X
+S+X→S
+End
+Disp "PROGNOSE",round(S/N,4)
+Pause 
+Goto 0
+Lbl B2
+ClrHome
+Input "ALPHA:",A
+Disp "PROGNOSE 1","UNBEKANNT? DANN","IST 1 EINGEBEN"
+Input "PROGNOSE 1:",P
+Input "ANZ. IST-WERTE:",N
+For(I,1,N)
+ClrHome
+Disp "PERIODE",I
+Input "IST:",Y
+Disp "FEHLER %",round(100(Y-P)/Y,2)
+AY+(1-A)P→P
+Disp "PROGNOSE PER.",I+1,round(P,4)
+Pause 
+End
+Goto 0
+Lbl B3
+ClrHome
+Input "IST:",Y
+Input "PROGNOSE:",P
+Disp "FEHLER %",round(100(Y-P)/Y,2)
+Pause 
+Goto 0
+Lbl C1
+ClrHome
+Input "BRUTTO:",B
+Input "ZUSATZ:",Z
+Input "RESERVIERT:",R
+Input "LAGER:",L
+Input "OFFENE BEST.:",O
+Disp "NETTOBEDARF",B+Z+R-L-O
+Pause 
+Goto 0
+Lbl C2
+ClrHome
+Disp "FAKTOREN: 0.76"
+Input "NUTZUNG:",N
+Input "EFFIZIENZ:",E
+Input "QUALITAET:",Q
+Disp "OEE",round(NEQ,4)
+Input "NEUE QUAL. (0=-)",R
+If R=0
+Goto 0
+Disp "OEE NEU",round(NER,4)
+Disp "DIFFERENZ",round(NE(R-Q),4)
+Pause 
+Goto 0
+Lbl C3
+ClrHome
+Disp "GESUCHTES = 0"
+Input "BESTAND:",B
+Input "LEISTUNG:",L
+Input "DLZ:",T
+If T=0
+Disp "DURCHLAUFZEIT",round(B/L,4)
+If B=0
+Disp "BESTAND",round(LT,4)
+If L=0
+Disp "LEISTUNG",round(B/T,4)
+Pause 
+Goto 0
+Lbl C4
+ClrHome
+Input "STUECK/JAHR:",N
+Input "DLZ WOCHEN:",T
+Input "WERT/STK:",W
+Disp "BESTAND STK",round(NT/52,2)
+Disp "KAPITAL",round(NTW/52,0)
+Disp "IN MIO",round(NTW/52/₁₀^(6),3)
+Pause 
+Goto 0
+Lbl C5
+ClrHome
+Input "ENTWICKLUNG:",E
+Input "TEILEFERT.:",T
+Input "MONTAGE:",M
+Input "LIEFERUNG:",L
+Disp "MAKE-TO-STOCK",L
+Disp "ASSEMBLE-TO-ORD",L+M
+Pause 
+Disp "MAKE-TO-ORDER",L+M+T
+Disp "ENGINEER-TO-ORD",L+M+T+E
+Pause 
+Goto 0
+Lbl C6
+ClrHome
+Disp "ZUERST ENDPROD.","DANN BAUGRUPPEN","DANN TEILE"
+Input "ANZ. KNOTEN:",N
+{0→L₁
+For(I,1,N)
+ClrHome
+Disp "KNOTEN",I
+Input "DIREKTBEDARF:",S
+Input "ANZ. PFEILE:",K
+For(J,1,K)
+Input "GEHT IN KNOTEN:",P
+Input "MENGE:",M
+S+ML₁(P)→S
+End
+S→L₁(I)
+Disp "GESAMTBEDARF",S
+Pause 
+End
+Goto 0
+Lbl D1
+ClrHome
+Input "ANZ. ANTWORTEN:",N
+Input "MAX. SCORE:",M
+0→S
+For(I,1,N)
+Input "SCORE:",X
+S+X→S
+End
+Disp "CSAT %",round(100S/(NM),2)
+Pause 
+Goto 0
+Lbl D2
+ClrHome
+Input "HOECHST. SCORE:",N
+0→S
+0→T
+For(I,1,N)
+Disp "SCORE",I
+Input "ANZAHL:",X
+S+IX→S
+T+X→T
+End
+Disp "CES",round(S/T,4)
+Pause 
+Goto 0
+Lbl D3
+ClrHome
+Input "ANZ. 9-10:",P
+Input "ANZ. 7-8:",I
+Input "ANZ. 0-6:",D
+Disp "NPS %",round(100(P-D)/(P+I+D),2)
+Pause 
+Goto 0
+Lbl E1
+ClrHome
+Input "MENGE 1:",A
+Input "STK-KOSTEN 1:",B
+Input "MENGE 2:",C
+Input "STK-KOSTEN 2:",D
+Input "GEMEINSAM TOTAL:",G
+AB+CD→S
+Disp "GETRENNT",S
+Disp "VORTEIL %",round(100(S-G)/S,2)
+Pause 
+Goto 0
+Lbl E2
+ClrHome
+Input "MENGE A:",A
+Input "FIXKOSTEN A:",F
+Input "VAR./STK A:",V
+Input "MENGE B:",B
+Input "FIXKOSTEN B:",G
+Input "VAR./STK B:",W
+F/A+V→X
+G/B+W→Y
+ClrHome
+Disp "STK-KOSTEN A",round(X,4)
+Disp "STK-KOSTEN B",round(Y,4)
+Disp "VORTEIL %",round(100(X-Y)/X,2)
+Pause 
+Goto 0
+Lbl E3
+ClrHome
+Input "UMSATZ/STOPP:",U
+Input "STOPPS LAND:",A
+Input "KOSTEN LAND:",K
+Input "STOPPS STADT:",B
+Input "KOSTEN STADT:",L
+UA-K→X
+UB-L→Y
+ClrHome
+Disp "PROFIT LAND",X
+Disp "PROFIT STADT",Y
+Disp "VORTEIL STADT",Y-X
+Pause 
+Goto 0
+Lbl E4
+ClrHome
+Input "ANZ. ELEMENTE:",N
+0→S
+For(I,1,N)
+Input "MENGE:",M
+Input "CO2E/EINHEIT:",C
+S+MC→S
+End
+Disp "KG CO2E",round(S,4)
+Pause 
+Goto 0
+Lbl E5
+ClrHome
+Input "TTR VORGAENGER:",R
+Input "TTS ELEMENT:",S
+0→X
+If S<R
+1→X
+Disp "REI",X
+Pause 
+Goto 0
+Lbl F1
+ClrHome
+Input "UMSATZ:",U
+Input "RENDITE %:",R
+Input "BESTAENDE:",B
+Input "SONST. UMLAUFV:",O
+Input "ANLAGEVERM.:",A
+Input "SENKUNG % (0=-)",C
+UR/100→G
+B+O+A→V
+100G/V→X
+100G/(V-BC/100)→Y
+ClrHome
+Disp "GEWINN",round(G,2)
+Disp "KAPITALUMSCHLAG",round(U/V,3)
+Disp "ROI %",round(X,3)
+Pause 
+If C=0
+Goto 0
+Disp "ROI NEU %",round(Y,3)
+Disp "DIFFERENZ PP",round(Y-X,3)
+Pause 
+Goto 0
+Lbl F2
+ClrHome
+Disp "SUMMEN TIPPEN:","20+30+5"
+Input "JAHRE:",J
+{0,0→L₁
+For(I,1,2)
+Disp "ANGEBOT",I
+Input "EINMALIG:",E
+Input "JAEHRLICH:",K
+Input "ERLOESE:",R
+E+JK-R→L₁(I)
+End
+Goto V
+Lbl F3
+{0,0→L₁
+For(I,1,2)
+ClrHome
+Disp "ANGEBOT",I
+Input "PREIS:",P
+Input "KG:",G
+Input "FRACHT/KG:",F
+Input "ZOLL/KG:",Z
+Input "VERZOLLUNG:",V
+Input "STEUER %:",M
+Input "ZUSTELLUNG:",L
+Input "SCHADEN %:",S
+P+GF+GZ→W
+W+WM/100+V+L+PS/100→L₁(I)
+End
+Lbl V
+ClrHome
+Disp "ANGEBOT 1",round(L₁(1),2)
+Disp "ANGEBOT 2",round(L₁(2),2)
+Disp "BESSER:",round(min(L₁(1),L₁(2)),2)
+Pause 
+Goto 0
+Lbl F4
+ClrHome
+Input "KASSE:",K
+Input "FORDERUNGEN:",F
+Input "BESTAENDE:",B
+Input "VERBINDLICHK.:",V
+Input "KURZFR. KREDITE:",C
+Disp "WORKING CAP. %",round(100(K+F+B)/(V+C),2)
+Pause 
+Goto 0
+Lbl F5
+ClrHome
+Input "DOH LAGER:",H
+Input "DSO DEBITOREN:",S
+Input "DPO KREDITOREN:",P
+Disp "CASH-TO-CASH",H+S-P
+Pause 
+Goto 0
+Lbl Z
+ClrHome
+Disp "VIEL ERFOLG!"
