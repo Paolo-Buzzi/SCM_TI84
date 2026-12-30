@@ -1,0 +1,581 @@
+Lbl 0
+ClrHome
+{102,92,93,94,82,83,84,72,73,74,103,104,95,85,75,65,63,64→L₃
+{1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18→L₄
+Menu("SCM RECHNER","BESCHAFFUNG",A,"PROGNOSE",B,"PRODUKTION",C,"ABSATZ",D,"VORTEILE+CO2",E,"KENNZAHLEN",F,"ENDE",Z)
+Lbl A
+Menu("BESCHAFFUNG","BESTELLMENGE",A1,"KRALJIC",A2,"ABC-ANALYSE",A3,"OPERATIVE KOST.",A4,"ZURUECK",0)
+Lbl B
+Menu("PROGNOSE","MITTELWERT",B1,"EXP. GLAETTUNG",B2,"PROGNOSEFEHLER",B3,"ZURUECK",0)
+Lbl C
+Menu("PRODUKTION","NETTOBEDARF",C1,"OEE",C2,"DURCHLAUFZEIT",C3,"GEB. KAPITAL",C4,"WARTEZEIT",C5,"GOZINTOGRAPH",C6,"ZURUECK",0)
+Lbl D
+Menu("ABSATZ","CSAT",D1,"CES",D2,"NPS",D3,"ZURUECK",0)
+Lbl E
+Menu("VORTEILE+CO2","SCOPE",E1,"SCALE",E2,"DENSITY",E3,"CO2",E4,"REI: TTR/TTS",E5,"ZURUECK",0)
+Lbl F
+Menu("KENNZAHLEN","ROI",F1,"TCO",F2,"TLC",F3,"WORKING CAP.",F4,"CASH-TO-CASH",F5,"ZURUECK",0)
+Lbl A1
+1→Z
+5→N
+"BESTELLMENGE"→Str0
+"JAHRESBEDARF   FRACHT/BESTELL.LAGERSATZ %    PREIS/STUECK   AKTUELLE MENGE "→Str1
+Goto Y
+Lbl A2
+2→Z
+16→N
+"KRALJIC"→Str0
+"A EINKAUFSPREISA VERKAUFSPREISA VRL          A NICHT-VRL    B EINKAUFSPREISB VERKAUFSPREISB VRL          B NICHT-VRL    C EINKAUFSPREISC VERKAUFSPREISC VRL          C NICHT-VRL    D EINKAUFSPREISD VERKAUFSPREISD VRL          D NICHT-VRL    "→Str1
+Goto Y
+Lbl A3
+3→Z
+10→N
+"ABC-ANALYSE"→Str0
+"1 LIEFERMENGE  1 STUECKPREIS  2 LIEFERMENGE  2 STUECKPREIS  3 LIEFERMENGE  3 STUECKPREIS  4 LIEFERMENGE  4 STUECKPREIS  5 LIEFERMENGE  5 STUECKPREIS  "→Str1
+Goto Y
+Lbl A4
+4→Z
+8→N
+"OPERATIVE KOSTEN"→Str0
+"BEDARFSSPEZIF. LIEF.AUSWAHL   VERTRAG        BESTELLAUSL.   BESTELLUEBERW. ABWICKLUNG     LIEF.EVALUATIONWEITERBILDUNG  "→Str1
+Goto Y
+Lbl B1
+5→Z
+11→N
+"MITTELWERT"→Str0
+"ANZ. PERIODEN  WERT 1         WERT 2         WERT 3         WERT 4         WERT 5         WERT 6         WERT 7         WERT 8         WERT 9         WERT 10        "→Str1
+Goto Y
+Lbl B2
+6→Z
+8→N
+"EXP. GLAETTUNG"→Str0
+"ALPHA          PROGN.1(0=IST1)IST 1          IST 2          IST 3          IST 4          IST 5          IST 6          "→Str1
+Goto Y
+Lbl B3
+7→Z
+2→N
+"PROGNOSEFEHLER"→Str0
+"IST            PROGNOSE       "→Str1
+Goto Y
+Lbl C1
+8→Z
+5→N
+"NETTOBEDARF"→Str0
+"BRUTTOBEDARF   ZUSATZBEDARFE  RESERVIERUNGEN LAGERBESTAENDE OFFENE MENGEN  "→Str1
+Goto Y
+Lbl C2
+9→Z
+4→N
+"OEE (Z.B. 0.76)"→Str0
+"NUTZUNGSGRAD   EFFIZIENZ      QUALITAET      QUALITAET MAL  "→Str1
+N→dim(L₁)
+Fill(0,L₁)
+2→L₁(4)
+Goto H
+Lbl C3
+10→Z
+3→N
+"DURCHLAUFZEIT: GESUCHT=0"→Str0
+"BESTAND        LEISTUNG       DURCHLAUFZEIT  "→Str1
+Goto Y
+Lbl C4
+11→Z
+3→N
+"GEBUNDENES KAPITAL"→Str0
+"STUECK PRO JAHRDLZ IN WOCHEN  WERT/STUECK    "→Str1
+Goto Y
+Lbl C5
+12→Z
+4→N
+"WARTEZEIT"→Str0
+"ENTWICKLUNG    TEILEFERTIGUNG MONTAGE        LIEFERUNG      "→Str1
+Goto Y
+Lbl D1
+13→Z
+11→N
+"CSAT"→Str0
+"SKALA 1 BIS    SCORE 1        SCORE 2        SCORE 3        SCORE 4        SCORE 5        SCORE 6        SCORE 7        SCORE 8        SCORE 9        SCORE 10       "→Str1
+N→dim(L₁)
+Fill(0,L₁)
+10→L₁(1)
+Goto H
+Lbl D2
+14→Z
+5→N
+"CES"→Str0
+"ANZ. SCORE 1   ANZ. SCORE 2   ANZ. SCORE 3   ANZ. SCORE 4   ANZ. SCORE 5   "→Str1
+Goto Y
+Lbl D3
+15→Z
+3→N
+"NPS"→Str0
+"ANZ. 10, 9     ANZ. 8, 7      ANZ. 6-0       "→Str1
+Goto Y
+Lbl E1
+16→Z
+5→N
+"SCOPE"→Str0
+"PRODUKTION 1   STK-KOSTEN 1   PRODUKTION 2   STK-KOSTEN 2   KOSTEN 1+2     "→Str1
+Goto Y
+Lbl E2
+17→Z
+6→N
+"SCALE"→Str0
+"PRODUKTION 1   FIXKOSTEN 1    VAR./STUECK 1  PRODUKTION 2   FIXKOSTEN 2    VAR./STUECK 2  "→Str1
+Goto Y
+Lbl E3
+18→Z
+7→N
+"DENSITY (L=LAND, S=STADT)"→Str0
+"UMSATZ/STOPP   L ZUSTELLUNGEN L ABHOLUNGEN   L FAHRZEUGKOST.S ZUSTELLUNGEN S ABHOLUNGEN   S FAHRZEUGKOST."→Str1
+Goto Y
+Lbl E4
+19→Z
+4→N
+"CO2-FUSSABDRUCK"→Str0
+"MATERIAL MENGE MATERIAL CO2E  ENERGIE MENGE  ENERGIE CO2E   "→Str1
+Goto Y
+Lbl E5
+20→Z
+2→N
+"REI"→Str0
+"TTR ELEMENT 1  TTS ELEMENT 2  "→Str1
+Goto Y
+Lbl F1
+21→Z
+6→N
+"ROI"→Str0
+"UMSATZRENDITE %SENKUNG BEST. %BESTAENDE      SONST. UMLAUFV.ANLAGEVERMOEGENUMSATZ         "→Str1
+Goto Y
+Lbl F2
+22→Z
+19→N
+"TCO"→Str0
+"JAHRE          A ANSCHAFFUNG  A BETRIEB      A ENERGIE      A WARTUNG      A AUSFAELLE    A WEITERE/JAHR A DIVERSE EINM.A ENTSORGUNG   A ERLOESE      B ANSCHAFFUNG  B BETRIEB      B ENERGIE      B WARTUNG      B AUSFAELLE    B WEITERE/JAHR B DIVERSE EINM.B ENTSORGUNG   B ERLOESE      "→Str1
+Goto Y
+Lbl F3
+23→Z
+16→N
+"TOTAL LANDED COST"→Str0
+"CHN PREIS      CHN GEWICHT KG CHN FRACHT/KG  CHN ZOLL/KG    CHN VERZOLLUNG CHN STEUER %   CHN ZUSTELLUNG CHN SCHAEDEN % USA PREIS      USA GEWICHT KG USA FRACHT/KG  USA ZOLL/KG    USA VERZOLLUNG USA STEUER %   USA ZUSTELLUNG USA SCHAEDEN % "→Str1
+Goto Y
+Lbl F4
+24→Z
+5→N
+"WORKING CAPITAL"→Str0
+"KASSE          FORDERUNGEN    BESTAENDE      VERBINDLICHK.  KREDITE        "→Str1
+Goto Y
+Lbl F5
+25→Z
+3→N
+"CASH-TO-CASH"→Str0
+"DOH            DSO            DPO            "→Str1
+Goto Y
+Lbl Y
+N→dim(L₁)
+Fill(0,L₁)
+Lbl H
+1→I
+0→T
+Lbl G
+ClrHome
+Output(1,1,Str0)
+Output(10,1,"MENU LEER           LOESEN")
+For(J,1,min(8,N-T))
+Output(J+1,2,sub(Str1,15(J+T)-14,15)+"="+sub(toString(L₁(J+T))+"         ",1,9))
+End
+Lbl I
+" "→Str2
+Output(I-T+1,1,">")
+Lbl J
+Repeat K
+getKey→K
+End
+sum((K=L₃)L₄)→A
+If A
+Str2+sub("0123456789.⁻+-*/()",A,1)→Str2
+If K=23 and length(Str2)>1
+sub(Str2,1,length(Str2)-1)→Str2
+If K=45
+" 0"→Str2
+If A or K=23 or K=45
+Output(I-T+1,18,sub(Str2+"         ",max(2,length(Str2)-8),9))
+If K=11
+Goto 0
+If K=12
+Goto Y
+If K≠15 and K≠25 and K≠34 and K≠105
+Goto J
+If length(Str2)>1
+expr(sub(Str2,2,length(Str2)-1))→L₁(I)
+Output(I-T+1,18,sub(toString(L₁(I))+"         ",1,9))
+Output(I-T+1,1," ")
+If K=15 or K=105 and I=N
+Goto S
+I+(K≠25)-(K=25)→I
+max(1,min(N,I))→I
+If I>T and I≤T+8
+Goto I
+If I≤T
+I-1→T
+If I>T+8
+I-8→T
+Goto G
+Lbl S
+2→D
+" "→Str5
+" "→Str6
+If Z=1
+Goto SA
+If Z=2
+Goto SB
+If Z=3
+Goto SC
+If Z=4
+Goto SD
+If Z=5
+Goto SE
+If Z=6
+Goto SF
+If Z=7
+Goto SG
+If Z=8
+Goto SH
+If Z=9
+Goto SI
+If Z=10
+Goto SJ
+If Z=11
+Goto SK
+If Z=12
+Goto SL
+If Z=13
+Goto SM
+If Z=14
+Goto SN
+If Z=15
+Goto SO
+If Z=16
+Goto SP
+If Z=17
+Goto SQ
+If Z=18
+Goto SR
+If Z=19
+Goto SS
+If Z=20
+Goto ST
+If Z=21
+Goto SU
+If Z=22
+Goto SV
+If Z=23
+Goto SW
+If Z=24
+Goto SX
+If Z=25
+Goto SY
+Lbl SA
+L₁(1)→B
+L₁(5)→Y
+BL₁(2)L₁(3)L₁(4)→X
+If X=0
+Goto X
+√(200BL₁(2)/(L₁(3)L₁(4)))→X
+{X,B/X/12,B/X,X/2,Y/2,6X/B→L₂
+"BESTELLMENGE   LIEFER./MONAT  LIEFER./JAHR   BESTAND OPTIMALBESTAND AKTUELLREICHW. MONATE "→Str4
+"AKTUELL OPTIMAL: NEIN"→Str5
+If round(X,0)=round(Y,0)
+"AKTUELL OPTIMAL: JA"→Str5
+If Y=0
+" "→Str5
+"MEHR FRACHT: SELTENER"→Str6
+Goto R
+Lbl SB
+{0,0,0,0→L₅
+{0,0,0,0,0,0,0,0→L₂
+0→W
+For(J,1,4)
+4J-3→A
+L₁(A+2)+L₁(A+3)→G
+(L₁(A+1)-L₁(A))G→L₅(J)
+If G
+Then
+J→W
+100L₁(A+3)/G→L₂(2J)
+End
+End
+sum(L₅)→X
+If X=0
+Goto X
+1→P
+1→Q
+For(J,1,W)
+100L₅(J)/X→L₂(2J-1)
+If L₅(J)>L₅(P)
+J→P
+If L₂(2J)<L₂(2Q)
+J→Q
+End
+2W→dim(L₂)
+"A WIRKUNG %    A RISIKO %     B WIRKUNG %    B RISIKO %     C WIRKUNG %    C RISIKO %     D WIRKUNG %    D RISIKO %     "→Str4
+If W<4
+"GROESSTE WIRKUNG: "+sub("ABCD",P,1)→Str5
+If W<4
+"KLEINSTES RISIKO: "+sub("ABCD",Q,1)→Str6
+Goto R
+Lbl SC
+{0,0,0,0,0→L₂
+For(J,1,5)
+L₁(2J-1)L₁(2J)→L₂(J)
+End
+sum(L₂)→X
+If X=0
+Goto X
+100L₂/X→L₂
+1→P
+For(J,1,5)
+If L₂(J)>L₂(P)
+J→P
+End
+"1 ANTEIL %     2 ANTEIL %     3 ANTEIL %     4 ANTEIL %     5 ANTEIL %     "→Str4
+"GROESSTER HEBEL: "+sub("12345",P,1)→Str5
+Goto R
+Lbl SD
+L₁(4)+L₁(5)+L₁(6)+L₁(7)→X
+{X,sum(L₁)-X→L₂
+"OPERATIV       UEBRIGE        "→Str4
+Goto R
+Lbl SE
+L₁(1)→B
+B≥1 and B≤10→X
+If X=0
+Goto X
+0→X
+For(J,1,B)
+X+L₁(J+1)→X
+End
+{X/B→L₂
+"PROGNOSE       "→Str4
+Goto R
+Lbl SF
+0→W
+0→S
+For(J,1,6)
+If L₁(J+2)
+J→W
+S+L₁(J+2)→S
+End
+W→X
+If X=0
+Goto X
+L₁(1)→A
+L₁(2)→P
+If P=0
+L₁(3)→P
+{P→L₂
+For(J,1,W)
+AL₁(J+2)+(1-A)P→P
+P→L₂(J+1)
+End
+S/W→L₂(W+2)
+"PROGNOSE 1     PROGNOSE 2     PROGNOSE 3     PROGNOSE 4     PROGNOSE 5     PROGNOSE 6     PROGNOSE 7     "→Str4
+sub(Str4,1,15(W+1))+"MITTELWERT     "→Str4
+Goto R
+Lbl SG
+L₁(1)→X
+If X=0
+Goto X
+{100(X-L₁(2))/X→L₂
+"FEHLER %       "→Str4
+Goto R
+Lbl SH
+{L₁(1)+L₁(2)+L₁(3)-L₁(4)-L₁(5)→L₂
+"NETTOBEDARF    "→Str4
+Goto R
+Lbl SI
+L₁(1)L₁(2)L₁(3)→X
+4→D
+{X,XL₁(4),X(L₁(4)-1)→L₂
+"OEE            OEE NEU        ANSTIEG        "→Str4
+Goto R
+Lbl SJ
+L₁(1)→B
+L₁(2)→L
+L₁(3)→Y
+(B=0)+(L=0)+(Y=0)=1→X
+If X=0
+Goto X
+4→D
+If Y=0
+{B/L→L₂
+If B=0
+{LY→L₂
+If L=0
+{B/Y→L₂
+If Y=0
+"DURCHLAUFZEIT  "→Str4
+If B=0
+"BESTAND        "→Str4
+If L=0
+"LEISTUNG       "→Str4
+Goto R
+Lbl SK
+L₁(1)L₁(2)/52→X
+{X,XL₁(3),XL₁(3)/₁₀^(6→L₂
+"STUECK         KAPITAL        IN MIO         "→Str4
+Goto R
+Lbl SL
+L₁(4)→X
+{X,X+L₁(3),X+L₁(3)+L₁(2),sum(L₁→L₂
+"MAKE-TO-STOCK  ASSEMBLE-TO-O. MAKE-TO-ORDER  ENGINEER-TO-O. "→Str4
+Goto R
+Lbl SM
+0→W
+For(J,2,11)
+W+(L₁(J)>0)→W
+End
+WL₁(1)→X
+If X=0
+Goto X
+{100(sum(L₁)-L₁(1))/X→L₂
+"CSAT %         "→Str4
+Goto R
+Lbl SN
+sum(L₁)→X
+If X=0
+Goto X
+{sum(L₁{1,2,3,4,5})/X→L₂
+"CES            "→Str4
+Goto R
+Lbl SO
+sum(L₁)→X
+If X=0
+Goto X
+{100(L₁(1)-L₁(3))/X→L₂
+"NPS            "→Str4
+Goto R
+Lbl SP
+L₁(1)L₁(2)+L₁(3)L₁(4)→X
+If X=0
+Goto X
+{X,100(X-L₁(5))/X→L₂
+"KOSTEN GETRENNTVERBUNDVORT. % "→Str4
+Goto R
+Lbl SQ
+L₁(1)L₁(4)→X
+If X=0
+Goto X
+L₁(2)/L₁(1)+L₁(3)→X
+L₁(5)/L₁(4)+L₁(6)→Y
+If X=0
+Goto X
+4→D
+{X,Y,round(100(X-Y)/X,2)→L₂
+"STK-KOSTEN 1   STK-KOSTEN 2   SKALENVORT. %  "→Str4
+Goto R
+Lbl SR
+L₁(1)(L₁(2)+L₁(3))-L₁(4)→X
+L₁(1)(L₁(5)+L₁(6))-L₁(7)→Y
+{X,Y,Y-X→L₂
+"PROFIT LAND    PROFIT STADT   DICHTEVORTEIL  "→Str4
+Goto R
+Lbl SS
+{L₁(1)L₁(2)+L₁(3)L₁(4)→L₂
+"KG CO2E        "→Str4
+Goto R
+Lbl ST
+{L₁(2)<L₁(1)→L₂
+"REI            "→Str4
+Goto R
+Lbl SU
+L₁(3)+L₁(4)+L₁(5)→X
+If X=0
+Goto X
+L₁(6)L₁(1)/100→G
+100G/X→Y
+100G/(X-L₁(3)L₁(2)/100)→W
+3→D
+{round(G,2),L₁(6)/X,Y,W,W-Y→L₂
+"GEWINN         KAPITALUMSCHL. ROI %          ROI NEU %      VERBESSERUNG PP"→Str4
+Goto R
+Lbl SV
+{0,0→L₂
+For(J,1,2)
+9J-8→A
+L₁(A+1)+L₁(A+7)+L₁(A+8)-L₁(A+9)→X
+X+L₁(1)(L₁(A+2)+L₁(A+3)+L₁(A+4)+L₁(A+5)+L₁(A+6))→L₂(J)
+End
+min(L₂)→L₂(3)
+L₂(3)/₁₀^(6)→L₂(4)
+"ANGEBOT A      ANGEBOT B      BESSER         IN MIO         "→Str4
+Goto R
+Lbl SW
+{0,0→L₂
+For(J,1,2)
+8J-8→A
+L₁(A+1)+L₁(A+2)(L₁(A+3)+L₁(A+4))→X
+X+XL₁(A+6)/100+L₁(A+5)+L₁(A+7)+L₁(A+1)L₁(A+8)/100→L₂(J)
+End
+min(L₂)→L₂(3)
+"EX CHINA       EX USA         BESSER         "→Str4
+Goto R
+Lbl SX
+L₁(4)+L₁(5)→X
+If X=0
+Goto X
+{100(L₁(1)+L₁(2)+L₁(3))/X→L₂
+"WORKING CAP. % "→Str4
+Goto R
+Lbl SY
+{L₁(1)+L₁(2)-L₁(3)→L₂
+"CASH-TO-CASH   "→Str4
+Goto R
+Lbl X
+ClrHome
+Output(1,1,Str0)
+Output(4,1,"WERTE FEHLEN")
+Goto K
+Lbl R
+ClrHome
+Output(1,1,Str0)
+For(J,1,dim(L₂))
+Output(J+1,1,sub(Str4,15J-14,15)+"="+sub(toString(round(L₂(J),D))+"          ",1,10))
+End
+If Str5≠" "
+Output(8,1,Str5)
+If Str6≠" "
+Output(9,1,Str6)
+Lbl K
+Output(10,1,"MENU               ZURUECK")
+Repeat K=11 or K=15 or K=45 or K=105
+getKey→K
+End
+If K=11
+Goto 0
+1→I
+0→T
+Goto G
+Lbl C6
+ClrHome
+Disp "ZUERST ENDPROD.","DANN BAUGRUPPEN","DANN TEILE"
+Input "ANZ. KNOTEN:",N
+{0→L₁
+For(I,1,N)
+ClrHome
+Disp "KNOTEN",I
+Input "DIREKTBEDARF:",S
+Input "ANZ. PFEILE:",K
+For(J,1,K)
+Input "GEHT IN KNOTEN:",P
+Input "MENGE:",M
+S+ML₁(P)→S
+End
+S→L₁(I)
+Disp "GESAMTBEDARF",S
+Pause 
+End
+Goto 0
+Lbl Z
+ClrHome
+Disp "VIEL ERFOLG!"

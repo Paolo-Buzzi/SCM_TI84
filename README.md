@@ -7,6 +7,20 @@ Rechenprogramm für das FHNW-Modul Supply Chain Management. Es fragt die Werte a
 
 Dazu gibt es in `aufgaben/` 47 Rechenaufgaben mit Lösungen und einer Formeltabelle mit der Menüwahl: [online lesen](aufgaben/SCM_Rechenaufgaben.md) oder als [Word-Datei](aufgaben/SCM_Rechenaufgaben.docx).
 
+## App-Version mit Eingabemasken
+
+`ti-basic/SCMAPP.8xp` zeigt pro Rechnung eine Maske mit allen Feldern, bedient wie eine App. Auf den Rechner ziehen, dann `prgm`, TI-Basic, `SCMAPP`. Braucht OS 5.2 oder neuer, keinen Jailbreak.
+
+| Taste | Wirkung |
+|---|---|
+| Pfeil hoch / runter | Feld wechseln |
+| `enter` | Wert übernehmen und weiter, im letzten Feld lösen |
+| `graph` | LOESEN, im Ergebnis ZURUECK zu den Eingaben |
+| `window` | LEER: alle Felder auf 0 |
+| `y=` | MENU |
+
+Das Programm überschreibt die Listen L1 bis L5 und die Strings Str0 bis Str6.
+
 ## Installieren
 
 1. Rechner per USB verbinden und [TI Connect CE](https://education.ti.com/de/products/computer-software/ti-connect-ce-sw) öffnen.
