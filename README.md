@@ -49,7 +49,7 @@ Die Felder heissen wie in den Übungsaufgaben und stehen in derselben Reihenfolg
 
 Solange SCMPRO läuft, schaltet der Rechner nicht von selbst aus. Nach Gebrauch mit `graph` beenden.
 
-**Geprüft:** alle 47 Aufgaben mit echten Tastenfolgen gegen die Lösungen. Der fertige Rechnercode läuft auf CEmus eZ80-Kern: gleiche Bildschirme wie am PC, 400 Durchläufe mit Zufallseingaben ohne Absturz und ohne Schreibzugriff ausserhalb des eigenen Speichers, sauberes Beenden. Die Funktionen des TI-Betriebssystems sind dabei nachgebildet. Auf dem echten Rechner läuft SCMPRO, gestartet über Cesium (30.12.2026, Fassung vor der Beschleunigung).
+**Geprüft:** alle 47 Aufgaben mit echten Tastenfolgen gegen die Lösungen. Der fertige Rechnercode läuft auf CEmus eZ80-Kern: gleiche Bildschirme wie am PC, 400 Durchläufe mit Zufallseingaben ohne Absturz und ohne Schreibzugriff ausserhalb des eigenen Speichers, sauberes Beenden. Die Funktionen des TI-Betriebssystems sind dabei nachgebildet. Auf dem echten Rechner läuft SCMPRO, gestartet über Cesium (30.12.2026).
 
 **Tempo:** Alle 47 Aufgaben mit ihren Werten Taste für Taste (`test/tempo_ez80.py`, emulierter Prozessor mit 48 MHz): Eine Ziffer erscheint nach 1 bis 3 ms, die Resultate sind im Mittel nach 15 ms und höchstens nach 65 ms nachgeführt. Vorher waren es im Mittel 159 ms und höchstens 327 ms. Die Kommarechnung (`src/float.S`, `src/shift.S`) prüft `test/rechentest_ez80.c` gegen exakte Resultate.
 
