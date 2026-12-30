@@ -1,13 +1,49 @@
 # SCM-Rechner für den TI-84 Plus CE-T Python Edition
 
-Rechenprogramm für das FHNW-Modul Supply Chain Management. Es fragt die Werte ab und gibt das Ergebnis aus. Es gibt zwei Versionen mit denselben Rechnungen:
+Rechenprogramm für das FHNW-Modul Supply Chain Management. Es fragt die Werte ab und gibt das Ergebnis aus. Es gibt drei Versionen:
 
-- `python/`: Python-Version (empfohlen), 8 Dateien
+- `c-programm/`: **SCMPRO (empfohlen)**, eine Datei (`SCMPRO.8xp`), grafisch, mit Sofort-Resultat und Lösungsweg. Braucht den Jailbreak arTIfiCE.
+- `python/`: Python-Version, 8 Dateien, läuft ohne Jailbreak
 - `ti-basic/`: TI-Basic-Version, eine Datei (`SCM.8xp`), dazu der Quelltext zum Lesen oder Abtippen (`SCM.txt`)
 
 Dazu gibt es in `aufgaben/` 47 Rechenaufgaben mit Lösungen und einer Formeltabelle mit der Menüwahl: [online lesen](aufgaben/SCM_Rechenaufgaben.md) oder als [Word-Datei](aufgaben/SCM_Rechenaufgaben.docx).
 
-## Installieren
+## SCMPRO
+
+![Bildschirme](c-programm/bilder/uebersicht.png)
+
+**Installieren**
+
+1. [`SCMPRO.8xp`](c-programm/SCMPRO.8xp) mit TI Connect CE auf den Rechner ziehen. Sonst braucht es nichts, auch keine Zusatzbibliotheken.
+2. Jailbreak wie gewohnt starten (bei der Cabri-Version: `apps`, Cabri Jr., arTIfiCE öffnen) und dort `SCMPRO` wählen. Je nach arTIfiCE-Version geht es danach auch direkt über `prgm`.
+3. Meldet der Rechner zu wenig Speicher: grosse Programme unter `2nd` `mem` archivieren.
+
+**Bedienen**
+
+| Taste | Wirkung |
+|---|---|
+| Zahl | Menüpunkt öffnen: `1` `1` ist die Bestellmenge |
+| `enter`, Pfeile | nächstes Feld, Feld wechseln |
+| `+` `−` `×` `÷` `^` `( )` | im Feld rechnen, zum Beispiel `20+30+5` |
+| `del`, `clear` | Zeichen löschen, Feld leeren |
+| `y=` oder `mode` | zurück (Eingaben bleiben erhalten) |
+| `window` zweimal | ganzes Formular leeren |
+| `trace` | Formel und Lösungsweg mit deinen Zahlen |
+| `graph` | Programm beenden (Eingaben gehen verloren) |
+
+Das Resultat erscheint unten, sobald genug Felder ausgefüllt sind. Leere Felder mit «(opt.)» darf man auslassen. Die Menünummern stimmen mit der Formeltabelle in `aufgaben/` überein. Neu sind Operative Kosten (1, 4), Lagerreichweite (2, 4) und Perfekte Bestellung (4, 4).
+
+Solange SCMPRO läuft, schaltet der Rechner nicht von selbst aus. Nach Gebrauch mit `graph` beenden.
+
+**Geprüft:** alle 47 Aufgaben mit echten Tastenfolgen gegen die Lösungen, dazu jeder Bildschirm auf einem simulierten eZ80-Prozessor. Noch nicht geprüft ist der Start auf einem echten Rechner.
+
+**Prüfungsmodus:** Im Prüfungsmodus (Press-to-Test) oder nach einem Reset sind Jailbreak und SCMPRO nicht verfügbar.
+
+**Selbst bauen:** [CE C Toolchain](https://github.com/CE-Programming/toolchain) installieren, dann `make` in `c-programm/`. Tests: `python3 test/test_aufgaben.py`. Schrift: Inter (SIL Open Font License, siehe `c-programm/SCHRIFT-LIZENZ.txt`).
+
+## Python und TI-Basic
+
+### Installieren
 
 1. Rechner per USB verbinden und [TI Connect CE](https://education.ti.com/de/products/computer-software/ti-connect-ce-sw) öffnen.
 2. **Python:** alle 8 Dateien aus `python/` auf den Rechner ziehen. Sie gehören zusammen, es darf keine fehlen.
@@ -15,7 +51,7 @@ Dazu gibt es in `aufgaben/` 47 Rechenaufgaben mit Lösungen und einer Formeltabe
 3. **Python starten:** Taste `prgm`, Python App, `SCM` auswählen und ausführen.
    **TI-Basic starten:** Taste `prgm`, TI-Basic, `SCM`.
 
-## Rechnungen
+### Rechnungen
 
 | Menü | Inhalt |
 |---|---|
@@ -26,12 +62,12 @@ Dazu gibt es in `aufgaben/` 47 Rechenaufgaben mit Lösungen und einer Formeltabe
 | Vorteile und CO2 | Scope, Scale, Density, CO2-Fussabdruck, REI |
 | Kennzahlen | ROI, TCO, Total Landed Cost, Working Capital, Cash-to-Cash |
 
-## Eingabe
+### Eingabe
 
 - Prozentwerte als Zahl eingeben: 11 % ist `11`. Ausnahme: OEE-Faktoren als `0.76`.
 - In Python sind Rechnungen als Eingabe möglich, zum Beispiel `20+30+5`.
 - Fragt das Programm nach etwas Optionalem, steht «0=nein» dabei.
 
-## Stand
+### Stand
 
 Am Computer mit Aufgaben aus dem Kurs getestet, nicht auf einem echten Rechner. Vor der Prüfung jede Rechnung einmal auf dem eigenen Gerät ausprobieren und klären, ob gespeicherte Programme erlaubt sind.
