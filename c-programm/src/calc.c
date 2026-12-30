@@ -161,6 +161,12 @@ static void R(const char *s) {
   }
 }
 static void RT(const char *l, const char *t) { Res *e = &res[nres++]; strcpy(e->label, l); e->v = 0; e->txt = t; }
+static const char *buch(int i) {               /* Artikel a, b, c */
+  static char b[4][2]; static uint8_t k;
+  k = (k + 1) & 3;
+  b[k][0] = (char)('a' + i);
+  return i < 0 ? "–" : b[k];
+}
 static const char *nr(int i) {                 /* Zeilennummer als Text */
   static char b[4][8]; static uint8_t k;
   k = (k + 1) & 3;
@@ -212,13 +218,16 @@ void run(const Calc *c) {
 /* ---------- 1 Beschaffung ---------- */
 static void eoq(void) {
   num d = X("L=c*d/100;M=?f;X=$(2*a*b/L);K=a*b/X+(X/2+M)*L;Y=a*b/e+(e/2+M)*L;X-e");
-  R("Bestellmenge:X;Ø Bestand:X/2+M;Best./Jahr:a/X;Best./Monat:a/X/12;Kosten/Jahr:K;Reichw. Monate:(X/2+M)/a*12;"
-    "Ø Best. heute:e/2+M;Kosten heute:Y;Ersparnis/J.:Y-K");
-  RT("Neu", !ok(d) ? "–" : d < -(num)0.5 ? "öfter bestellen" : d > (num)0.5 ? "seltener best." : "ist optimal");
+  bool gut = d > -(num)0.5 && d < (num)0.5;
+  R("Opt. Menge:X"); RT("Heute optimal", !ok(d) ? "–" : gut ? "Ja" : "Nein");
+  R("Liefer./Monat:a/X/12;Liefer./Jahr:a/X;Ø Best. heute:e/2+M;Ø Best. optimal:X/2+M;"
+    "Kosten heute:Y;Kosten optimal:K;Reichw. Monate:(X/2+M)/a*12");
+  RT("Neu", !ok(d) ? "–" : gut ? "gleich" : d < 0 ? "öfter bestellen" : "seltener best.");
   S("Lagerkosten je Stück = ~ × ~% = ~", "c,d,L");
   S("√(2 × ~ × ~ / ~) = ~", "a,b,L,X");
-  S("Bestellungen/Jahr = ~ / ~ = ~", "a,X,a/X");
-  S("Ø Bestand = ~ / 2 + ~ = ~", "X,M,X/2+M");
+  S("Lieferungen/Jahr = ~ / ~ = ~", "a,X,a/X");
+  S("Ø Bestand heute = ~ / 2 + ~ = ~", "e,M,e/2+M");
+  S("Ø Bestand optimal = ~ / 2 + ~ = ~", "X,M,X/2+M");
 }
 static void kra(void) {
   int hi = -1, lo = -1, ri = -1;
@@ -226,12 +235,12 @@ static void kra(void) {
   ROWS {
     O[ro][0] = X("M=!1-!0;Q=!2+!3;G=M*Q;S=S+G;G");
     O[ro][1] = X("100*!3/Q");
-    S("Nr. ~: ~ × ~ = ~", "N,M,Q,G");
+    S("~ × ~ = ~", "M,Q,G");
     best(&hi, 0, false); best(&lo, 1, true); best(&ri, 1, false);
   }
   for (uint8_t r = 0; r < cr; r++) { V('G') = O[r][0]; O[r][0] = X("100*G/S"); }
-  RT("Grösste Wirkung", nr(hi)); RT("Kleinstes Risiko", nr(lo));
-  R("Summe Wirkung:S@S"); RT("Grösstes Risiko", nr(ri));
+  RT("Grösster Einfluss", buch(hi)); RT("Kleinstes Risiko", buch(lo));
+  R("Summe:S@S"); RT("Grösstes Risiko", buch(ri));
 }
 static void abc(void) {
   int top = -1;
@@ -262,7 +271,7 @@ static void mit(void) {
   X("S=0;A=0");
   ROWS n++;
   uint8_t w = ok(P[0]) && P[0] >= 1 && P[0] < n ? (uint8_t)P[0] : n;
-  ROWS { X("A=A+!0"); if (k++ >= n - w) X("S=S+!0"); }
+  ROWS { X("A=A+!0"); if (P[1] == 1 ? k < w : k >= n - w) X("S=S+!0"); k++; }
   V('W') = w; V('N') = n;
   R("Prognose:S/W;Summe:S@N;Anzahl:W@N;Ø aller Werte:A/N");
   S("~ / ~ = ~", "S,W,S/W");
@@ -295,9 +304,9 @@ static void feh(void) {
   R("Ø |Fehler| %:E/C;Ø |Fehler|:A/C;Summe Fehler:B@C");
 }
 static void rei_w(void) {
-  X("M=a/2+?b;T=M/c");
+  X("M=a/2+?c;T=M/b");
   R("Ø Bestand:M;Monate:T*12;Wochen:T*52;Tage (360):T*360");
-  S("(~ / 2 + ~) / ~ × 12 = ~", "a,?b,c,T*12");
+  S("(~ / 2 + ~) / ~ × 12 = ~", "a,?c,b,T*12");
 }
 /* ---------- 3 Produktion ---------- */
 static void net(void) {
@@ -307,12 +316,13 @@ static void net(void) {
 }
 static void oee(void) {
   bool any = false;
-  for (uint8_t r = 0; r < 3; r++) { if (T[r][1] == T[r][1]) any = true; else T[r][1] = T[r][0]; }
-  X("A=%&00*%&10*%&20;B=%&01*%&11*%&21");
+  for (uint8_t r = 0; r < 3; r++) if (T[r][1] == T[r][1]) any = true; else T[r][1] = 1;
+  X("A=%&00*%&10*%&20;B=%&00*&01*(%&10*&11)*(%&20*&21)");
   if (!any) X("B=0/0");
-  R("OEE heute:A;in %:100*A;OEE neu:B;in %:100*B;Differenz:B-A");
+  R("OEE heute:A;in %:100*A;OEE neu:B;in %:100*B;Steigt um:B-A;in %-Punkten:100*(B-A)");
   S("~ × ~ × ~ = ~", "%&00,%&10,%&20,A");
-  S("Neu: ~ × ~ × ~ = ~", "%&01,%&11,%&21,B");
+  S("Neu: ~ × ~ × ~ = ~", "%&00*&01,%&10*&11,%&20*&21,B");
+  S("~ − ~ = ~", "B,A,B-A");
 }
 static void dlz(void) {
   X("B=a;L=b;T=c");
@@ -323,10 +333,10 @@ static void dlz(void) {
 }
 static void kap(void) {
   if (P[3] != P[3]) P[3] = 52;
-  X("S=a/d*b;K=S*c");
+  X("S=a/d*c;K=S*b");
   R("Kapital:K;in Mio.:K/1000000;Stück in Arbeit:S");
-  S("~ / ~ × ~ = ~ Stück", "a,d,b,S");
-  S("~ × ~ = ~", "S,c,K");
+  S("~ / ~ × ~ = ~ Stück", "a,d,c,S");
+  S("~ × ~ = ~", "S,b,K");
 }
 static void war(void) {
   X("M=d+c;T=M+b;E=T+a");
@@ -366,7 +376,7 @@ static void goz(void) {
 static void csa(void) {
   if (P[0] != P[0]) P[0] = 10;
   X("S=0;C=0");
-  ROWS { if (T[ro][1] != T[ro][1]) T[ro][1] = 1; X("S=S+!0*!1;C=C+!1"); }
+  ROWS X("S=S+!0;C=C+1");
   R("CSAT %:100*S/(C*a);Ø Score:S/C;Summe Scores:S@C;Antworten:C@C");
   S("~ / (~ × ~) × 100 = ~%", "S,C,a,100*S/(C*a)");
 }
@@ -388,24 +398,23 @@ static void per(void) {
 }
 /* ---------- 5 Vorteile und CO2 ---------- */
 static void sco(void) {
-  X("A=&00*&01;B=&10*&11;S=A+B;V=100*(S-a)/S");
-  O[0][0] = V('A'); O[1][0] = V('B');
-  R("Vorteil %:V;Getrennt total:S;Ersparnis:S-a");
+  X("A=a*b;B=c*d;S=A+B;V=100*(S-e)/S");
+  R("Verbundvorteil %:V;Kosten getrennt:S;Produkt 1:A;Produkt 2:B");
   S("Getrennt: ~ + ~ = ~", "A,B,S");
-  S("(~ − ~) / ~ = ~%", "S,a,S,V");
+  S("(~ − ~) / ~ = ~%", "S,e,S,V");
 }
 static void sca(void) {
   X("A=?&10/&00+?&20;B=?&11/&01+?&21;V=100*(A-B)/A");
-  R("Stückkosten A:A;Stückkosten B:B;Vorteil B %:V;je Stück:A-B");
-  S("A: ~ / ~ + ~ = ~", "?&10,&00,?&20,A");
-  S("B: ~ / ~ + ~ = ~", "?&11,&01,?&21,B");
+  R("Stückkosten 1:A;Stückkosten 2:B;Kostenvorteil %:V;je Stück:A-B");
+  S("Menge 1: ~ / ~ + ~ = ~", "?&10,&00,?&20,A");
+  S("Menge 2: ~ / ~ + ~ = ~", "?&11,&01,?&21,B");
   S("(~ − ~) / ~ = ~%", "A,B,A,V");
 }
 static void den(void) {
   X("M=&00+?&10;A=a*M-?&20;N=&01+?&11;B=a*N-?&21");
   S("Land: ~ × ~ − ~ = ~", "a,M,?&20,A");
   S("Stadt: ~ × ~ − ~ = ~", "a,N,?&21,B");
-  R("Gewinn Land:A;Gewinn Stadt:B;Vorteil Stadt:B-A");
+  R("Gewinn Land:A;Gewinn Stadt:B;Dichtevorteil:B-A");
   S("~ − ~ = ~", "B,A,B-A");
 }
 static void co2(void) {
@@ -420,19 +429,17 @@ static void rei(void) {
 }
 /* ---------- 6 Kennzahlen ---------- */
 static void roi(void) {
-  if (P[2] != P[2]) X("G=a*b/100"); else X("G=c");
-  X("V=?d+?e+?f;W=V-?d*g/100;A=100*G/V;B=100*G/W");
-  R("ROI %:A;ROI neu %:B;Diff. Punkte:B-A;Kapitalumschlag:a/V;Gewinn:G;Umsatzrend. %:100*G/a;Vermögen:V@V;Verm. neu:W");
+  if (P[6] != P[6]) X("G=b*a/100"); else X("G=g");
+  X("V=?c+?d+?e;W=V-?c*f/100;A=100*G/V;B=100*G/W");
+  R("ROI %:A;ROI neu %:B;Steigt um Pkt.:B-A;Kapitalumschlag:b/V;Gewinn:G;Umsatzrend. %:100*G/b;Vermögen:V@V;Verm. neu:W");
   S("ROI = ~ / ~ = ~%", "G,V,A");
-  S("Vermögen neu = ~ − ~ × ~% = ~", "V,?d,g,W");
+  S("Vermögen neu = ~ − ~ × ~% = ~", "V,?c,f,W");
   S("ROI neu = ~ / ~ = ~%", "G,W,B");
   S("~ − ~ = ~ Punkte", "B,A,B-A");
 }
-static void bes(void) {
+static void bes(const char *a, const char *b) {
   num d = X("D=A-B;D");
-  if (d < 0) X("D=-D");
-  R("Total A:A;Total B:B");
-  RT("Besser", !ok(d) ? "–" : d < 0 ? "Angebot A" : d > 0 ? "Angebot B" : "gleich"); R("Differenz:D");
+  RT("Besser", !ok(d) ? "–" : d < 0 ? a : d > 0 ? b : "gleich");
 }
 static void tco(void) {
   bool any[2] = {false, false};
@@ -443,14 +450,18 @@ static void tco(void) {
   X("E=?&01+?&61+?&71;J=?&11+?&21+?&31+?&41+?&51;B=E+a*J-?&81");
   if (!any[1]) X("B=0/0");
   S("B: ~ + ~ × ~ − ~ = ~", "E,a,J,?&81,B");
-  bes();
+  R("Angebot A:A;Angebot B:B"); bes("Angebot A", "Angebot B");
+  if (X("D") < 0) X("B=A");
+  R("in Mio.:B/1000000+0*A");
 }
 static void tlc(void) {
   X("W=&00+?&10*?&20+?&10*?&30;U=1+?&50/100;X=W*U;S=&00*?&70/100;A=X+?&40+?&60+S");
-  S("A: Zollwert ~ × ~ = ~", "W,U,X"); S("+ ~ + ~ + ~ = ~", "?&40,?&60,S,A");
+  S("China: Zollwert ~ × ~ = ~", "W,U,X"); S("+ ~ + ~ + ~ = ~", "?&40,?&60,S,A");
   X("W=&01+?&11*?&21+?&11*?&31;U=1+?&51/100;X=W*U;S=&01*?&71/100;B=X+?&41+?&61+S");
-  S("B: Zollwert ~ × ~ = ~", "W,U,X"); S("+ ~ + ~ + ~ = ~", "?&41,?&61,S,B");
-  bes();
+  S("USA: Zollwert ~ × ~ = ~", "W,U,X"); S("+ ~ + ~ + ~ = ~", "?&41,?&61,S,B");
+  R("ex China:A;ex USA:B"); bes("China", "USA");
+  if (X("D") < 0) X("D=-D");
+  R("Differenz:D");
 }
 static void wc(void) {
   X("A=?a+?b+?c;B=?d+?e;A=A@B;B=B@A;A=A@B");
@@ -464,71 +475,71 @@ static void c2c(void) {
 }
 
 static const Calc beschaffung[] = {
-  {"Optimale Bestellmenge", "EOQ, Bestellungen, Bestand, Kosten", L("Jahresbedarf", "Kosten je Bestellung", "Preis je Stück", "Lagersatz %", "Bestellmenge heute (opt.)", "Mindestbestand (opt.)"), 6, 0, 0, 0, 0, 0, 5,
-   "√(2 × Jahresbedarf × Bestellkosten / (Preis × Lagersatz))\nTeurere Lieferungen: grössere Menge, seltener bestellen.", eoq},
-  {"Kraljic", "Wirkung und Versorgungsrisiko", 0, 0, L("Einkauf", "Verkauf", "VRL", "n-VRL", "Wirk.%", "Risiko%"), 4, 2, 0, 8, 2,
-   "Wirkung = (Verkauf − Einkauf) × (VRL + n-VRL), Anteil an der Summe\nRisiko = n-VRL / (VRL + n-VRL)", kra},
-  {"ABC-Analyse", "Wertanteil und Klasse je Artikel", 0, 0, L("Menge", "Preis", "Wert", "Anteil %", "Klasse"), 2, 3, 0, 12, 2,
+  {"Optimale Bestellmenge", "EOQ, Bestellungen, Bestand, Kosten", L("Jahresbedarf", "Fracht-/Bestellkosten", "Einkaufspreis je Stück", "Lagerkosten %", "Aktuelle Menge (opt.)", "Mindestbestand (opt.)"), 6, 0, 0, 0, 0, 0, 5,
+   "√(2 × Jahresbedarf × Bestellkosten / (Preis × Lagersatz))\nHöhere Frachtkosten: weniger häufig bestellen.", eoq},
+  {"Kraljic", "Finanzeinfluss, Versorgungsrisiko", 0, 0, L("Einkauf", "Verkauf", "VRL", "n. VRL", "Einfl.%", "Risiko%"), 4, 2, L("a", "b", "c", "d", "e", "f", "g", "h"), 8, 2,
+   "Einfluss = (Verkaufspreis − Einkaufspreis) × (VRL + nicht-VRL), Anteil an der Summe\nRisiko = nicht-VRL / (VRL + nicht-VRL)", kra},
+  {"ABC-Analyse", "Wertanteil und Klasse je Artikel", 0, 0, L("Lief.menge", "Stückpreis", "Wert", "Anteil %", "Klasse"), 2, 3, 0, 12, 2,
    "Anteil = Menge × Preis / Summe aller\nKlassen nach kumuliertem Wert: A bis 80 %, B bis 95 %, C Rest", abc},
-  {"Operative Kosten", "Beschaffungskosten aufteilen", 0, 0, L("Aufwand"), 1, 0, L("Bedarfsspezifikation", "Lieferantenauswahl", "Vertragsabschluss", "Bestellauslösung (op.)", "Bestellüberwachung (op.)", "Abwicklung (op.)", "Lief.-Evaluation (op.)", "Weiteres"), 8, 2,
+  {"Operative Kosten", "Beschaffungskosten aufteilen", 0, 0, L("Aufwand in TCHF"), 1, 0, L("Bedarfsspezifikation", "Lieferantenauswahl", "Vertragsabschluss", "Bestellauslösung (op.)", "Bestellüberwachung (op.)", "Abwicklung (op.)", "Lief.-Evaluation (op.)", "Aus- und Weiterbildung"), 8, 2,
    "Operativ = Bestellauslösung + Überwachung + Abwicklung + Lieferantenevaluation", ope},
 };
 static const Calc prognose[] = {
-  {"Mittelwert", "Einfach und gleitend", L("Nur letzte n Werte (leer = alle)"), 1, L("Wert (älteste zuerst)"), 1, 0, 0, 12, 2,
-   "Summe der betrachteten Werte / Anzahl", mit},
+  {"Mittelwert", "Einfach und gleitend", L("Anzahl Jahre, die zählen (opt.)", "Neueste zuerst? 1 = ja"), 2, L("Absatz"), 1, 0, 0, 12, 2,
+   "Summe der letzten n Werte / n\nWerte eintippen wie in der Aufgabe. Steht das neueste Jahr zuerst, oben 1 eingeben.", mit},
   {"Exponentielle Glättung", "Prognose Schritt für Schritt", L("Alpha", "Prognose 1 (leer = Ist 1)"), 2, L("Ist", "Prognose", "Fehler %"), 1, 2, 0, 12, 2,
    "Prognose neu = α × Ist + (1 − α) × alte Prognose", gla},
   {"Prognosefehler", "Fehler je Periode und im Mittel", 0, 0, L("Ist", "Prognose", "Fehler", "Fehler %"), 2, 2, 0, 12, 2,
    "Fehler % = (Ist − Prognose) / Ist × 100", feh},
-  {"Lagerreichweite", "Bestand in Monaten, Wochen, Tagen", L("Bestellmenge", "Mindestbestand (opt.)", "Jahresbedarf"), 3, 0, 0, 0, 0, 0, 2,
+  {"Lagerreichweite", "Bestand in Monaten, Wochen, Tagen", L("Bestellmenge", "Jahresbedarf", "Mindestbestand (opt.)"), 3, 0, 0, 0, 0, 0, 2,
    "(Bestellmenge / 2 + Mindestbestand) / Jahresbedarf × 12", rei_w},
 };
 static const Calc produktion[] = {
-  {"Nettobedarf", "Brutto minus Lager und offene Best.", L("Bruttobedarf", "Zusatzbedarf", "Reservierungen", "Lagerbestand", "Offene Bestellungen"), 5, 0, 0, 0, 0, 0, 1,
-   "Brutto + Zusatz + Reservierungen − Lager − offene Bestellungen", net},
-  {"OEE", "Anlageneffektivität, heute und neu", 0, 0, L("Heute", "Neu (opt.)"), 2, 0, L("Nutzung", "Effizienz", "Qualität"), 3, 3,
-   "Nutzung × Effizienz × Qualität\n0.76 und 76 gelten beide als 76 %. Leeres Feld in «Neu» = wie heute.", oee},
+  {"Nettobedarf", "Brutto minus Lager und offene Best.", L("Bruttobedarf", "Zusatzbedarf", "Reservierungen", "Lagerbestand", "Offene Mengen"), 5, 0, 0, 0, 0, 0, 1,
+   "Brutto + Zusatz + Reservierungen − Lager − offene Mengen", net},
+  {"OEE", "Anlageneffektivität, heute und neu", 0, 0, L("Faktor", "mal (2 = doppelt)"), 2, 0, L("Nutzungsgrad", "Effizienz", "Qualität"), 3, 3,
+   "Nutzung × Effizienz × Qualität\n0.76 und 76 gelten beide als 76 %. Verdoppelt sich ein Faktor: rechts daneben 2 eingeben.", oee},
   {"Durchlaufzeit", "Little: Gesuchtes leer lassen", L("Bestand", "Leistung", "Durchlaufzeit"), 3, 0, 0, 0, 0, 0, 2,
    "Durchlaufzeit = Bestand / Leistung", dlz},
-  {"Gebundenes Kapital", "Wert der Ware in Arbeit", L("Stück pro Jahr", "Durchlaufzeit in Wochen", "Wert je Stück", "Wochen pro Jahr (leer = 52)"), 4, 0, 0, 0, 0, 0, 2,
-   "Stück pro Jahr / 52 × Durchlaufzeit in Wochen × Wert", kap},
+  {"Gebundenes Kapital", "Wert der Ware in Arbeit", L("Stück pro Jahr", "Wert je Stück", "Durchlaufzeit in Wochen", "Wochen pro Jahr (leer = 52)"), 4, 0, 0, 0, 0, 0, 2,
+   "Stück pro Jahr / 52 × Durchlaufzeit in Wochen × Wert\nDen Personalkostenanteil braucht es nicht.", kap},
   {"Wartezeit", "MTS, ATO, MTO und ETO", L("Entwicklung", "Teilefertigung", "Montage", "Lieferung"), 4, 0, 0, 0, 0, 0, 2,
    "Alle Schritte ab dem Entkopplungspunkt addieren", war},
   {"Gozintograph", "Gesamtbedarf aller Teile", 0, 0, L("Direkt", "in", "Mg", "in", "Mg", "in", "Mg", "Total"), 7, 1, 0, 9, 1,
    "Total = Direktbedarf + Σ Menge × Total des übergeordneten Teils\nBeispiel: Teil 4 steckt 3-mal in Teil 1. Zeile 4: in = 1, Mg = 3", goz},
 };
 static const Calc absatz[] = {
-  {"CSAT", "Kundenzufriedenheit in %", L("Maximaler Score (leer = 10)"), 1, L("Score", "Anzahl (leer = 1)"), 2, 0, 0, 20, 2,
+  {"CSAT", "Kundenzufriedenheit in %", L("Skala 1 bis (leer = 10)"), 1, L("Score je Antwort"), 1, 0, 0, 20, 2,
    "Summe der Scores / (Anzahl × Maximum) × 100", csa},
   {"CES", "Customer Effort Score", 0, 0, L("Anzahl Antworten"), 1, 0, L("Score 1", "Score 2", "Score 3", "Score 4", "Score 5", "Score 6", "Score 7", "Score 8", "Score 9", "Score 10"), 10, 1,
    "Σ (Score × Anzahl) / Σ Anzahl", ces},
-  {"NPS", "Net Promoter Score", L("Anzahl Score 9 bis 10", "Anzahl Score 7 bis 8", "Anzahl Score 0 bis 6"), 3, 0, 0, 0, 0, 0, 2,
+  {"NPS", "Net Promoter Score", L("Antworten Score 9 oder 10", "Antworten Score 7 oder 8", "Antworten Score 0 bis 6"), 3, 0, 0, 0, 0, 0, 2,
    "% Promotoren (9, 10) − % Detraktoren (0 bis 6)", nps},
-  {"Perfekte Bestellung", "Quoten multiplizieren", 0, 0, L("Quote (98 oder 0.98)"), 1, 0, 0, 10, 1,
+  {"Perfekte Bestellung", "Quoten multiplizieren", 0, 0, L("Quote in %"), 1, 0, L("Auftragserfassung", "Verfügbarkeit", "Lager", "Transport", "Annahme", "Rechnung", "Weitere", "Weitere"), 8, 1,
    "Alle Quoten miteinander multiplizieren", per},
 };
 static const Calc vorteile[] = {
-  {"Verbundvorteil (Scope)", "Gemeinsam statt getrennt", L("Kosten gemeinsam total"), 1, L("Menge", "Stückkosten", "Kosten"), 2, 1, L("Produkt 1", "Produkt 2"), 2, 2,
+  {"Verbundvorteil (Scope)", "Gemeinsam statt getrennt", L("Produkt 1: Menge", "Produkt 1: Kosten je Stück", "Produkt 2: Menge", "Produkt 2: Kosten je Stück", "Gemeinsame Produktion total"), 5, 0, 0, 0, 0, 0, 2,
    "(K1 + K2 − K gemeinsam) / (K1 + K2) × 100", sco},
-  {"Skaleneffekt (Scale)", "Stückkosten bei zwei Mengen", 0, 0, L("Menge A", "Menge B"), 2, 0, L("Produktion", "Fixkosten", "Variabel je Stück"), 3, 2,
-   "Stückkosten = Fixkosten / Menge + variable Stückkosten\nVorteil = (A − B) / A × 100", sca},
+  {"Skaleneffekt (Scale)", "Stückkosten bei zwei Mengen", 0, 0, L("Menge 1", "Menge 2"), 2, 0, L("Produktion", "Fixkosten", "Variable Stückkosten"), 3, 2,
+   "Stückkosten = Fixkosten / Menge + variable Stückkosten\nVorteil = (Stückkosten 1 − 2) / Stückkosten 1 × 100", sca},
   {"Dichtevorteil (Density)", "Stadt gegenüber Land", L("Umsatz je Stopp"), 1, L("Land", "Stadt"), 2, 0, L("Zustellungen", "Abholungen", "Fahrzeugkosten"), 3, 2,
    "Umsatz je Stopp × Stopps − Fahrzeugkosten, dann Stadt − Land", den},
-  {"CO2-Fussabdruck", "Menge mal Emissionsfaktor", 0, 0, L("Menge", "CO2e/Einheit", "kg CO2e"), 2, 1, 0, 10, 1,
+  {"CO2-Fussabdruck", "Menge mal Emissionsfaktor", 0, 0, L("Menge", "CO2e/Einheit", "kg CO2e"), 2, 1, L("Material", "Energie", "Weitere", "Weitere", "Weitere", "Weitere"), 6, 1,
    "Σ Menge × CO2e je Einheit", co2},
-  {"Risiko (REI)", "TTS und TTR vergleichen", L("TTR des Vorgängers", "TTS des Elements"), 2, 0, 0, 0, 0, 0, 1,
+  {"Risiko (REI)", "TTS und TTR vergleichen", L("TTR Element 1", "TTS Element 2"), 2, 0, 0, 0, 0, 0, 1,
    "REI = 1, wenn die TTS kleiner ist als die TTR des Vorgängers, sonst 0", rei},
 };
 static const Calc kennzahlen[] = {
-  {"ROI", "Du Pont, auch bei tieferen Beständen", L("Umsatz", "Umsatzrendite %", "oder Gewinn", "Bestände", "Sonst. Umlaufvermögen", "Anlagevermögen", "Bestände senken um % (opt.)"), 7, 0, 0, 0, 0, 0, 4,
+  {"ROI", "Du Pont, auch bei tieferen Beständen", L("Umsatzrendite %", "Umsatz", "Bestände", "Sonst. Umlaufvermögen", "Anlagevermögen", "Bestände sinken um %", "Gewinn (statt Rendite)"), 7, 0, 0, 0, 0, 0, 4,
    "Gewinn / Vermögen × 100\nGewinn = Umsatzrendite × Umsatz\nNur das Gesamtvermögen bekannt? Bei Anlagevermögen eingeben.", roi},
-  {"TCO", "Gesamtkosten, zwei Angebote", L("Einsatzdauer in Jahren"), 1, L("Angebot A", "Angebot B"), 2, 0, L("Anschaffung 1×", "Betrieb /Jahr", "Energie /Jahr", "Wartung /Jahr", "Ausfälle /Jahr", "Weitere /Jahr", "Diverse 1×", "Entsorgung 1×", "Erlöse 1×"), 9, 2,
-   "Einmalkosten + Jahre × jährliche Kosten − Erlöse", tco},
-  {"Total Landed Cost", "Einstandskosten, zwei Angebote", 0, 0, L("Angebot A", "Angebot B"), 2, 0, L("Rechnungspreis", "Gewicht kg", "Fracht je kg", "Zoll je kg", "Verzollung", "Einfuhrsteuer %", "Zustellung", "Schäden %"), 8, 2,
+  {"TCO", "Gesamtkosten, zwei Angebote", L("Einsatzdauer in Jahren"), 1, L("Angebot A", "Angebot B"), 2, 0, L("Anschaffung", "Betrieb /J.", "Energie, Treibst. /J.", "Wartung /J.", "Ausfälle /J.", "Weitere Lief.k. /J.", "Diverse", "Entsorgung", "Entsorgungserlöse"), 9, 2,
+   "Einmalkosten + Jahre × jährliche Kosten − Erlöse\n/J. = fällt jährlich an. Fehlende Zeilen leer lassen.", tco},
+  {"Total Landed Cost", "Einstandskosten, zwei Angebote", 0, 0, L("China", "USA"), 2, 0, L("Rechnungspreis", "Gewicht kg", "Luftfracht je kg", "Zoll je kg", "Einfuhrverzollung", "Einfuhrsteuer %", "Zustellung Schweiz", "Schäden, Nacharb. %"), 8, 2,
    "(Preis + Fracht + Zoll) × (1 + Steuer) + Verzollung + Zustellung + Preis × Schäden", tlc},
-  {"Working Capital", "In % und absolut", L("Kasse", "Forderungen", "Bestände", "Verbindlichkeiten", "Kurzfristige Kredite"), 5, 0, 0, 0, 0, 0, 2,
+  {"Working Capital", "In % und absolut", L("Kasse", "Forderungen", "Bestände", "Verbindlichkeiten", "Kredite"), 5, 0, 0, 0, 0, 0, 2,
    "Umlaufvermögen / kurzfristige Verbindlichkeiten × 100", wc},
-  {"Cash-to-Cash", "Geldumschlag in Tagen", L("DOH (Lager)", "DSO (Debitoren)", "DPO (Kreditoren)"), 3, 0, 0, 0, 0, 0, 1,
+  {"Cash-to-Cash", "Geldumschlag in Tagen", L("DOH", "DSO", "DPO"), 3, 0, 0, 0, 0, 0, 1,
    "DOH + DSO − DPO", c2c},
 };
 #define C(a) a, sizeof a / sizeof *a

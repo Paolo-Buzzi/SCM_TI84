@@ -13,18 +13,24 @@ Dazu gibt es in `aufgaben/` 47 Rechenaufgaben mit Lösungen und einer Formeltabe
 
 ![Bildschirme](c-programm/bilder/uebersicht.png)
 
-**Installieren**
+**Installieren** (Vorgehen wie bei [CalcPlex](https://calcplex.com/ti84plusce-jailbreak-tutorial/))
 
-1. [`SCMPRO.8xp`](c-programm/SCMPRO.8xp) mit TI Connect CE auf den Rechner ziehen. Sonst braucht es nichts, auch keine Zusatzbibliotheken.
-2. Jailbreak wie gewohnt starten (bei der Cabri-Version: `apps`, Cabri Jr., arTIfiCE öffnen) und dort `SCMPRO` wählen. Je nach arTIfiCE-Version geht es danach auch direkt über `prgm`.
+1. OS-Version nachsehen: `2nd` `mem` `1`. Kein OS-Update annehmen, es kann den Jailbreak unbrauchbar machen.
+2. [`SCMPRO.8xp`](c-programm/SCMPRO.8xp) mit TI Connect CE auf den Rechner ziehen. Zusatzbibliotheken braucht es nicht.
+3. Starten, je nach OS-Version. Fragt `prgm` nach Python oder TI-Basic, immer TI-Basic wählen.
+
+| OS | Start |
+|---|---|
+| 5.5 bis 5.8.4 (arTIfiCE v2.1) | `prgm`, `A`, zweimal `enter`, in der Liste `SCMPRO` wählen |
+| 5.8.5 (arTIfiCE v3) | `prgm`, `SCMPRO`, zweimal `enter`. Nach einem RAM-Reset zuerst AsmHook2 unter `apps` starten |
 
 **Wenn es nicht startet**
 
 | Meldung | Lösung |
 |---|---|
-| ERROR: INVALID | Der Jailbreak ist nicht aktiv. Zuerst arTIfiCE starten, dann SCMPRO. |
-| ERROR: MEMORY | Es braucht rund 65 KB freies RAM (`2nd` `mem`, 2). SCMPRO muss dort einen Stern haben, also archiviert sein. Andere grosse Programme ebenfalls mit `enter` archivieren. |
-| arTIfiCE selbst startet nicht | Bis OS 5.8.4 braucht es [arTIfiCE](https://yvantt.github.io/arTIfiCE/) v2.1, für 5.8.5 v3. |
+| ERROR: INVALID | Der Jailbreak ist nicht aktiv. SCMPRO über `A` starten oder zuerst AsmHook2 öffnen. |
+| ERROR: MEMORY | Es braucht rund 65 KB freies RAM. Unter `2nd` `mem` `2` muss SCMPRO einen Stern haben (archiviert). Andere grosse Programme ebenfalls mit `enter` archivieren. |
+| Programm `A` fehlt | Nach einem RAM-Reset ist es gelöscht: arTIfiCE neu übertragen. SCMPRO bleibt, wenn es archiviert ist. |
 
 **Bedienen**
 
@@ -39,11 +45,11 @@ Dazu gibt es in `aufgaben/` 47 Rechenaufgaben mit Lösungen und einer Formeltabe
 | `trace` | Formel und Lösungsweg mit deinen Zahlen |
 | `graph` | Programm beenden (Eingaben gehen verloren) |
 
-Das Resultat erscheint unten, sobald genug Felder ausgefüllt sind. Leere Felder mit «(opt.)» darf man auslassen. Die Menünummern stimmen mit der Formeltabelle in `aufgaben/` überein. Neu gegenüber Python und TI-Basic sind Lagerreichweite (2, 4) und Perfekte Bestellung (4, 4).
+Die Felder heissen wie in den Übungsaufgaben und stehen in derselben Reihenfolge wie die Angaben dort, bei abweichenden Aufgaben wie in den Altprüfungen. Das Resultat erscheint unten, sobald genug Felder ausgefüllt sind. Felder mit «(opt.)» darf man leer lassen. Die Menünummern stimmen mit der Formeltabelle in `aufgaben/` überein. Neu gegenüber Python und TI-Basic sind Lagerreichweite (2, 4) und Perfekte Bestellung (4, 4).
 
 Solange SCMPRO läuft, schaltet der Rechner nicht von selbst aus. Nach Gebrauch mit `graph` beenden.
 
-**Geprüft:** alle 47 Aufgaben mit echten Tastenfolgen gegen die Lösungen, dazu die Bildschirme mit dem fertigen Rechnercode auf einem simulierten eZ80-Prozessor. Noch nicht geprüft ist der Start auf einem echten Rechner.
+**Geprüft:** alle 47 Aufgaben mit echten Tastenfolgen gegen die Lösungen. Der fertige Rechnercode läuft auf CEmus eZ80-Kern: gleiche Bildschirme wie am PC, 500 Durchläufe mit Zufallseingaben ohne Absturz und ohne Schreibzugriff ausserhalb des eigenen Speichers, sauberes Beenden. Die Funktionen des TI-Betriebssystems sind dabei nachgebildet. Noch nicht geprüft ist der Start auf einem echten Rechner.
 
 **Prüfungsmodus:** Im Prüfungsmodus (Press-to-Test) oder nach einem Reset sind Jailbreak und SCMPRO nicht verfügbar.
 

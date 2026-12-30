@@ -16,6 +16,7 @@ uint8_t bus_rand(void){return 0;} int gui_x; void gui_console_printf(const char*
 uint8_t port_read_byte(uint16_t a){return 0;} void port_write_byte(uint16_t a,uint8_t v){}
 uint32_t sched_event_next_cycle(){return 0xFFFFFFFF;} bool unprivileged_code(void){return true;}
 static int idle; static uint64_t busyc; static uint32_t prof[1<<18];
+static uint32_t bssend=0xD13FD8; static int alien; static uint32_t datalo;
 static uint8_t nextkey(void){
   static int rate=-1; if(rate<0)rate=getenv("RATE")?atoi(getenv("RATE"))*48000:0;
   if(!idle){busyc=cpu.cycles; if(!rate||cpu.cycles<rate)return 0; int p=getchar(); if(p==EOF||p>=0xFD){ungetc(p,stdin);return 0;} nk++; cpu.cycles=0; return p;} idle=0;
@@ -31,7 +32,11 @@ uint8_t mem_read_cpu(uint32_t a,bool f){ a&=0xFFFFFF;
   if(f&&a==0xFFFFFE)longjmp(J,2);
   if((cpu.registers.SPL&0xFFFFFF)<minsp&&(cpu.registers.SPL&0xFFFFFF)>0xD00000)minsp=cpu.registers.SPL&0xFFFFFF;
   if(a==0xFF0000)return nextkey(); if(a==0xE30020)return 4; return M[a];}
-void mem_write_cpu(uint32_t a,uint8_t v){a&=0xFFFFFF; cpu.cycles+=2; if(a<0xD00000){fprintf(stderr,"WRITE %06x pc %06x\n",a,cpu.registers.PC);longjmp(J,3);} M[a]=v;}
+void mem_write_cpu(uint32_t a,uint8_t v){a&=0xFFFFFF; cpu.cycles+=2; if(a<0xD00000){fprintf(stderr,"WRITE %06x pc %06x\n",a,cpu.registers.PC);longjmp(J,3);}
+  bool okw=(a>=0xD40000&&a<0xD65800)||(a>=0xD052C6&&a<bssend)||(a>=0xD1987E&&a<=0xD1A87E)||(a>=0xD1A893&&a<0xD1A913)||(a>=0xD00080&&a<0xD00100)||(a>=0xE30000&&a<0xE30400)||a==0xE00305||(a>=datalo&&a<datalo+3)||cpu.registers.PC<0xD1A913;  // Startcode der Toolchain stellt Zeitgeber ein
+
+  if(!okw){static int w; if(w++<5)fprintf(stderr,"FREMDER SCHREIBZUGRIFF %06x pc %06x\n",a,cpu.registers.PC); alien++;}
+  M[a]=v;}
 int main(int c,char**v){
   FILE*f=fopen(v[1],"rb"); static uint8_t b[200000]; int n=fread(b,1,sizeof b,f);
   int len=b[72]|b[73]<<8; (void)len; // 8xp: Kopf 74 Byte, danach Programmdaten
@@ -39,6 +44,8 @@ int main(int c,char**v){
   static const uint8_t clr[]={0x36,0,0xE5,0xD1,0x13,0x0B,0xED,0xB0,0xC9}; memcpy(M+0xB0,clr,9); memcpy(M+0x210DC,clr,9);
   static const uint8_t csc[]={0x3A,0,0,0xFF,0xC9}; memcpy(M+0x21D3C,csc,5);
   memcpy(M+0xD1A87F,b,n);
+  M[0xE30018]=0x2D;M[0xE30019]=9; if(getenv("BSS"))bssend=strtoul(getenv("BSS"),0,16);
+  if(getenv("DATA"))datalo=strtoul(getenv("DATA"),0,16);
   cpu_init(); cpu.next=0xFFFFFFFF; cpu.ADL=1; cpu.registers.SPL=0xD1A87B;
   M[0xD1A87B]=0xFE;M[0xD1A87C]=0xFF;M[0xD1A87D]=0xFF;
   int r=setjmp(J); if(!r){extern uint8_t cpu_clear_signals(void); cpu_flush(0xD1A882,true); for(;;){cpu_clear_signals(); cpu.next=0xFFFFFF00; cpu_execute(); if(cpu.halted){idle=1;cpu.NMI=1;cpu.cycles=0;}}}
@@ -46,5 +53,6 @@ int main(int c,char**v){
   fprintf(stderr,"ende=%d tasten=%d max=%.1fms mittel=%.1fms stack=%d bytes pc=%06x\n",r,nk,worst/48e3,nk?tot/48e3/nk:0,0xD1A87B-minsp,cpu.registers.PC);
   if(getenv("OS"))for(int i=0;i<1<<18;i++)if(oscalls[i]&&i!=0x21D3C)fprintf(stderr,"os %06x x%d\n",i,oscalls[i]);
   if(getenv("PROF"))for(int i=0;i<1<<18;i++)if(prof[i])printf("%06x %u\n",i+0xD00000,prof[i]);
-  return r==3;
+  if(r==2){ uint32_t ct=M[0xE30018]|M[0xE30019]<<8|M[0xE3001A]<<16; if(ct!=0x92D){fprintf(stderr,"LCD nicht zurueckgestellt %06x\n",ct);alien++;} }
+  return r==3||alien;
 }
